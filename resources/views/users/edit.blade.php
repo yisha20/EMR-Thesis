@@ -211,13 +211,10 @@
                             </div>
                             <div class="form-group">
                                 <label for="bdate">Birth Date:</label>
-                                <div style="display: none">
-                                    {{ $userBirthdate = date('Y-m-d', strtotime($user->birthdate)) }}
-                                </div>
                                 <input id="bdate" name="birthdate" type="date" 
                                 class="form-control @error('birthdate') is-invalid @enderror" 
                                 placeholder="Birth Date *" 
-                                value="{{ $userBirthdate ? $userBirthdate : old('birthdate') }}" />
+                                value="{{ old('birthdate', $user->birthdate ? \Carbon\Carbon::parse($user->birthdate)->format('Y-m-d') : '') }}" />
                                 @error('birthdate')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
@@ -281,9 +278,15 @@
                                 </div>
                                 <div class="form-group">
                                     <label for="college_department">College / Department:</label>
-                                    <input id="college_department" name="college_department" type="text"
-                                    class="form-control @error('college_department') is-invalid @enderror"
-                                    value="{{ old('college_department', optional($user->student)->college_department) }}" />
+                                    <select id="college_department" name="college_department" class="form-control @error('college_department') is-invalid @enderror">
+                                        <option value="">Select college</option>
+                                        @foreach(config('clinic.colleges') as $code => $name)
+                                            <option value="{{ $code }}" {{ old('college_department', optional($user->student)->college_department) === $code ? 'selected' : '' }}>{{ $name }} ({{ $code }})</option>
+                                        @endforeach
+                                        @if(optional($user->student)->college_department && !array_key_exists(optional($user->student)->college_department, config('clinic.colleges')))
+                                            <option selected disabled>Legacy value: {{ optional($user->student)->college_department }} — select an approved college</option>
+                                        @endif
+                                    </select>
                                     @error('college_department')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror
                                 </div>
                             </div>

@@ -42,7 +42,7 @@ class ConsultationQueueController extends Controller
             $notifier->sendToRoles(['Nurse','Staff'], 'consultation_started', 'Consultation Started',
                 'Dr. '.$request->user()->fullName().' started consultation for '.$queue->ticket_number.'.',
                 ['queue_id'=>$queue->id, 'consultation_id'=>$consultation->id, 'action_url'=>route('dashboard')]);
-            ActivityLogger::log('started assigned consultation', $queue->ticket_number);
+            ActivityLogger::log('started consultation for assigned patient', $queue->ticket_number);
             return $consultation->complaint;
         });
 

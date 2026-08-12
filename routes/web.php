@@ -66,6 +66,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/patient/health-assessment/submit', 'HealthAssessmentController@submit')->name('patient.assessment.submit');
         Route::middleware('assessment.complete')->group(function () {
             Route::get('/student/dashboard', 'StudentIntakeController@dashboard')->name('student.dashboard');
+            Route::get('/patient/clinic-staff', 'StudentIntakeController@clinicStaff')->name('patient.clinic-staff');
             Route::get('/student/complaints', 'StudentIntakeController@index')->name('student.complaints.index');
             Route::post('/student/complaints', 'StudentIntakeController@store')->name('student.complaints.store');
             Route::get('/student/complaints/{complaint}', 'StudentIntakeController@show')->name('student.complaints.show');
@@ -166,8 +167,7 @@ Route::middleware('auth')->group(function () {
     Route::post('patients/search', 'PatientController@search')->name('patients.search');
     Route::post('patients/archive/search', 'PatientController@archive_search')->middleware('role:Administrator')->name('patients.archive_search');
     
-    Route::resource('services', 'ServiceController')->except(['create', 'store', 'edit', 'update', 'destroy']);
-    Route::middleware('role:Administrator')->group(function () {
+    Route::middleware('role:Administrator,Nurse')->group(function () {
         Route::get('services/create', 'ServiceController@create')->name('services.create');
         Route::post('services', 'ServiceController@store')->name('services.store');
         Route::get('services/{service}/edit', 'ServiceController@edit')->name('services.edit');
@@ -179,7 +179,10 @@ Route::middleware('auth')->group(function () {
         Route::get('services/restore/{id}', 'ServiceController@restore')->name('services.restore');
     });
     Route::post('services/search', 'ServiceController@search')->name('services.search');
-    Route::post('services/archive/search', 'ServiceController@archive_search')->middleware('role:Administrator')->name('services.archive_search');
+    Route::post('services/archive/search', 'ServiceController@archive_search')->middleware('role:Administrator,Nurse')->name('services.archive_search');
+    // Register the wildcard show route last so words such as "create", "archive",
+    // and "restore" are not interpreted as a service route-model binding value.
+    Route::resource('services', 'ServiceController')->only(['index', 'show']);
 
     Route::get('help', 'HelpController@index')->name('help');
     Route::get('doctors', 'DoctorsController@index')->name('doctors');

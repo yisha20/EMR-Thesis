@@ -61,7 +61,7 @@ class PatientPortalExpansionTest extends TestCase
             $id=$type.'-'.uniqid();
             $payload=['account_type'=>$type,'student_id_number'=>$type==='student'?$id:null,'faculty_id_number'=>$type==='faculty'?$id:null,
                 'first_name'=>'Portal','last_name'=>ucfirst($type),'email'=>$id.'@example.test','password'=>'password123',
-                'password_confirmation'=>'password123','college_department'=>'Clinic Test','contact_number'=>'09170000000',
+                'password_confirmation'=>'password123','college_department'=>'CCS','contact_number'=>'09170000000',
                 'position_designation'=>$type==='faculty'?'Clinic Employee':null,
                 'gender'=>'Female','birth_date'=>'2000-01-01','civil_status'=>'Single',
                 'home_address'=>'Iligan City','present_address'=>'Iligan City'];
@@ -97,7 +97,7 @@ class PatientPortalExpansionTest extends TestCase
             'first_name' => 'Portal', 'last_name' => 'Dependent',
             'email' => $email, 'password' => 'password123',
             'password_confirmation' => 'password123',
-            'college_department' => 'Dependent', 'contact_number' => '09170000000',
+            'college_department' => null, 'contact_number' => '09170000000',
             'gender'=>'Female','birth_date'=>'2010-01-01','civil_status'=>'Single',
             'home_address'=>'Iligan City','present_address'=>'Iligan City',
             'verification_consent'=>'1',

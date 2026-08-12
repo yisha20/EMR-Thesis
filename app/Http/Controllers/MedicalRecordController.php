@@ -18,7 +18,10 @@ class MedicalRecordController extends Controller
 		$search = trim((string) $request->input('search'));
 		$date = $request->input('date');
 
-		$medicalRecords = MedicalRecord::with(['patient', 'prescription.patient', 'prescription.doctor'])
+		$medicalRecords = MedicalRecord::with([
+            'patient', 'prescription.patient', 'prescription.doctor',
+            'consultation.issuedMedicalCertificate',
+        ])
             ->when(optional($request->user()->role)->name === 'Doctor', function ($query) use ($request) {
                 $query->whereHas('consultation', function ($consultation) use ($request) {
                     $consultation->where('doctor_id', $request->user()->id);

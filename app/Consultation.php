@@ -19,4 +19,10 @@ class Consultation extends Model
     public function caller() { return $this->belongsTo(User::class, 'called_by'); }
     public function notifications() { return $this->hasMany(ClinicNotification::class, 'related_consultation_id'); }
     public function medicalCertificates() { return $this->hasMany(MedicalCertificate::class); }
+    public function issuedMedicalCertificate()
+    {
+        return $this->hasOne(MedicalCertificate::class)
+            ->where('status', 'issued')
+            ->latest('issued_at');
+    }
 }

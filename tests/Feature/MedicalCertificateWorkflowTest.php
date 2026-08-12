@@ -122,6 +122,42 @@ class MedicalCertificateWorkflowTest extends TestCase
         }
     }
 
+    public function test_doctor_medical_records_shows_certificate_action_when_issued()
+    {
+        $doctor = $this->user('Doctor', 'certificate-record-doctor');
+        [, $patient] = $this->patientUser('certificate-record-owner');
+        $certificate = $this->certificate($doctor, $patient, 'issued');
+        $record = \App\MedicalRecord::create([
+            'patient_id' => $patient->id,
+            'consultation_id' => $certificate->consultation_id,
+            'date_of_consultation' => today(),
+            'time_of_consultation' => '09:00:00',
+            'chief_complaint' => 'Certificate consultation',
+            'consultation_status' => 'Completed',
+            'attending_physician' => $doctor->fullName(),
+        ]);
+        $prescription = \App\Prescription::create([
+            'consultation_id' => $certificate->consultation_id,
+            'patient_id' => $patient->id,
+            'doctor_id' => $doctor->id,
+            'prescription_number' => 'RX-BOTH-'.uniqid(),
+            'prescription_type' => 'Medication',
+            'medications' => [['medication' => 'Paracetamol', 'strength' => '', 'dosage' => '500 mg', 'route' => '', 'frequency' => 'As needed', 'duration' => '3 days', 'quantity' => '', 'instruction' => 'Take after meals']],
+            'additional_instructions' => 'Take after meals.',
+            'template_snapshot' => ['doctor_name' => $doctor->fullName(), 'signature_status' => 'not_uploaded'],
+        ]);
+        $record->update(['prescription_id' => $prescription->id]);
+
+        $this->actingAs($doctor)->get(route('medical-records.index'))
+            ->assertOk()
+            ->assertSee('View medical certificate')
+            ->assertSee('View prescription')
+            ->assertSee(route('medical-certificates.show', $certificate), false)
+            ->assertDontSee('View student profile')
+            ->assertDontSee('Edit profile and medical history')
+            ->assertDontSee(route('medical-records.edit', $record), false);
+    }
+
     private function certificate(User $doctor, Patient $patient, $status)
     {
         $account = PatientAccount::where('patient_id', $patient->id)->firstOrFail();

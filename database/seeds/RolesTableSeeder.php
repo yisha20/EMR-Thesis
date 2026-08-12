@@ -12,19 +12,19 @@ class RolesTableSeeder extends Seeder
      */
     public function run()
     {
-        Role::create([
+        Role::firstOrCreate([
             'name' => 'Administrator',
         ]);
 
-        Role::create([
+        Role::firstOrCreate([
             'name' => 'Doctor',
         ]);
 
-        Role::create([
+        Role::firstOrCreate([
             'name' => 'Nurse',
         ]);
 
-        Role::create([
+        Role::firstOrCreate([
             'name' => 'OPD/Dependent',
         ]);
 

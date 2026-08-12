@@ -19,6 +19,12 @@ class LoginController extends Controller
 
     protected function authenticated(Request $request, $user)
     {
+        if ($user->status !== 'Active') {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect()->route('login')->withErrors(['email' => 'These credentials do not match an active account.']);
+        }
         if ($user->temporary_password_expires_at
             && $user->temporary_password_expires_at->isPast()
             && ($user->must_change_password || $user->first_login)
@@ -44,7 +50,6 @@ class LoginController extends Controller
         return [
             'email' => $request->input('email'),
             'password' => $request->input('password'),
-            'status' => 'Active',
         ];
     }
 

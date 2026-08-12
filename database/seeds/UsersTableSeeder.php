@@ -1,6 +1,7 @@
 <?php
 
 use App\User;
+use App\Role;
 use Illuminate\Database\Seeder;
 
 class UsersTableSeeder extends Seeder
@@ -12,7 +13,7 @@ class UsersTableSeeder extends Seeder
      */
     public function run()
     {
-        User::create([
+        User::updateOrCreate(['email' => 'admin@admin.com'], [
             'first_name' => 'Anne',
             'middle_name' => 'Medieval',
             'last_name' => 'Abdulazis',
@@ -23,12 +24,19 @@ class UsersTableSeeder extends Seeder
             'birthdate' => today(),
             'present_address' => 'Earth',
             'gender' => 'Female',
-            'role_id' => 1,
+            'role_id' => Role::where('name', 'Administrator')->value('id'),
+            'username' => 'admin',
+            'name' => 'Anne Medieval Abdulazis',
+            'status' => 'Active',
+            'first_login' => false,
+            'must_change_password' => false,
+            'temporary_password_expires_at' => null,
+            'deleted_at' => null,
             'phone_number' => 9167784412,
             'license_number' => '123456',
         ]);
 
-        User::create([
+        User::updateOrCreate(['email' => 'doctor@doctor.com'], [
             'first_name' => 'Doky Carl',
             'middle_name' => 'Medieval',
             'last_name' => 'Schawrznerger',
@@ -39,12 +47,19 @@ class UsersTableSeeder extends Seeder
             'birthdate' => today(),
             'present_address' => 'Earth',
             'gender' => 'Female',
-            'role_id' => 2,
+            'role_id' => Role::where('name', 'Doctor')->value('id'),
+            'username' => 'doctor',
+            'name' => 'Doky Carl Medieval Schawrznerger',
+            'status' => 'Active',
+            'first_login' => false,
+            'must_change_password' => false,
+            'temporary_password_expires_at' => null,
+            'deleted_at' => null,
             'phone_number' => 9167784412,
             'license_number' => '123456',
         ]);
 
-        User::create([
+        User::updateOrCreate(['email' => 'nurse@nurse.com'], [
             'first_name' => 'Nars',
             'middle_name' => 'Medieval',
             'last_name' => 'Musky',
@@ -55,7 +70,14 @@ class UsersTableSeeder extends Seeder
             'birthdate' => today(),
             'present_address' => 'Earth',
             'gender' => 'Female',
-            'role_id' => 3,
+            'role_id' => Role::where('name', 'Nurse')->value('id'),
+            'username' => 'nurse',
+            'name' => 'Nars Medieval Musky',
+            'status' => 'Active',
+            'first_login' => false,
+            'must_change_password' => false,
+            'temporary_password_expires_at' => null,
+            'deleted_at' => null,
             'phone_number' => 9167784412,
             'license_number' => '123456',
         ]);

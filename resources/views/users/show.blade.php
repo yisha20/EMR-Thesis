@@ -53,8 +53,10 @@
         <img src="{{ $user->avatar ?? asset('img/no_avatar.jpg') }}" alt="{{ $fullName }}" class="profile-avatar" onerror="this.onerror=null;this.src='{{ asset('img/no_avatar.jpg') }}';">
       </div>
       <h2>{{ $fullName }}</h2>
-      <span class="{{ $roleClass }}">{{ $roleName }}</span>
-      <a href="{{ route('users.edit', $user->id) }}" class="btn btn-primary mt-3">Edit User</a>
+      <div class="profile-identity-actions">
+        <span class="{{ $roleClass }}">{{ $roleName }}</span>
+        <a href="{{ route('users.edit', $user->id) }}" class="btn btn-primary">Edit User</a>
+      </div>
     </aside>
 
     <section class="profile-details-card">
@@ -77,3 +79,7 @@
   </div>
 </div>
 @endsection
+
+@push('css')
+<style>.profile-identity-actions{display:flex;flex-direction:column;align-items:center;gap:12px}.profile-identity-actions .btn{margin:0;min-width:96px}</style>
+@endpush

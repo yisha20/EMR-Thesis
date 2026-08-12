@@ -2,7 +2,6 @@
 
 @section('content')
 @php
-    $visibleStaff = $clinicStaff->take(6);
     $visibleServices = $services->take(5);
     $status = optional($currentComplaint)->status;
     $concernSteps = [
@@ -43,7 +42,7 @@
                     <p>Manage your clinic concerns, prescriptions, and health records.</p>
                     <div class="student-hero-meta">
                         <span><i class="fa fa-id-card-o"></i>{{ $student->student_id_number }}</span>
-                        <span><i class="fa fa-university"></i>{{ $student->college_department ?: 'Department not set' }}</span>
+                        <span><i class="fa fa-university"></i>{{ \App\Support\College::display($student->college_department) }}</span>
                     </div>
                 </div>
                 <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#studentConcernModal"><i class="fa fa-plus"></i> Submit New Concern</button>
@@ -163,25 +162,18 @@
                 </div>
             </section>
 
+            <a href="{{ route('patient.clinic-staff') }}" class="dashboard-panel clinic-staff-directory-card">
+                <span class="clinic-directory-icon"><i class="fa fa-user-md" aria-hidden="true"></i></span>
+                <span class="clinic-directory-copy"><small>Clinic team</small><strong>Clinic Available Staff</strong><span>View all available clinic personnel</span></span>
+                <i class="fa fa-chevron-right clinic-directory-arrow" aria-hidden="true"></i>
+            </a>
+
             <section class="dashboard-panel">
-                <div class="dashboard-panel-header">
-                    <div><p class="eyebrow">Clinic team</p><h2>Available Clinic Staff</h2></div>
-                </div>
-                <div class="student-staff-list compact-student-list">
-                    @forelse ($visibleStaff as $staff)
-                        <article>
-                            <span class="student-staff-avatar">
-                                <img src="{{ $staff->avatar ?? asset('img/no_avatar.jpg') }}" alt="" onerror="this.onerror=null;this.src='{{ asset('img/no_avatar.jpg') }}';">
-                            </span>
-                            <div>
-                                <strong>{{ trim($staff->fullName()) }}</strong>
-                                <span>{{ $staff->role->name }}</span>
-                            </div>
-                            <span class="staff-availability is-available">Available</span>
-                        </article>
-                    @empty
-                        @include('includes.empty-state', ['title' => 'No clinic staff available at the moment.', 'icon' => 'fa-user-md'])
-                    @endforelse
+                <div class="dashboard-panel-header"><div><p class="eyebrow">Doctors</p><h2>Consultation Hours</h2></div></div>
+                <div class="student-service-list compact-student-list">
+                    @foreach($consultationHours as $doctor)
+                        <article><div><strong>{{ $doctor['name'] }}</strong><span>{{ $doctor['hours'] }}</span></div></article>
+                    @endforeach
                 </div>
             </section>
 
@@ -210,6 +202,11 @@
     @include('student.complaints.partials.intake-modal')
 </div>
 @endsection
+@push('css')
+<style>
+.clinic-staff-directory-card{display:grid!important;grid-template-columns:48px minmax(0,1fr) 20px;gap:14px;align-items:center;padding:18px!important;color:#123b56!important;text-decoration:none!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.clinic-staff-directory-card:hover{transform:translateY(-2px);border-color:#65b6da!important;box-shadow:0 8px 20px rgba(28,105,143,.12)!important}.clinic-directory-icon{display:flex;width:48px;height:48px;align-items:center;justify-content:center;border-radius:11px;background:#dff1f9;color:#2387b5;font-size:20px}.clinic-directory-copy{display:flex;min-width:0;flex-direction:column}.clinic-directory-copy small{color:#5f91aa;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.clinic-directory-copy strong{margin:2px 0;color:#123b56;font-size:16px;line-height:1.25}.clinic-directory-copy>span{color:#64879c;font-size:12px}.clinic-directory-arrow{justify-self:end;color:#3a98c2;font-size:14px}
+</style>
+@endpush
 @push('js')
 <script>(function(){var card=document.getElementById('patientQueueCard');if(!card)return,last=null;function poll(){fetch(card.dataset.queueUrl,{cache:'no-store',credentials:'same-origin',headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}}).then(function(r){if(!r.ok)throw new Error('Queue refresh failed');return r.json()}).then(function(d){if(!d.queue){card.querySelector('.student-update-copy').innerHTML='<strong>Queue Status</strong><small>No active queue number</small>';last=null;return;}var q=d.queue;card.querySelector('.student-update-copy').innerHTML='<strong>'+q.type.charAt(0).toUpperCase()+q.type.slice(1)+' Queue</strong><small>Your Queue Number: <b>'+q.ticket+'</b> · Now Serving: '+(q.now_serving||'—')+'</small><b>'+q.patients_ahead+' People Ahead · '+q.status+'</b>';if(q.status==='called'&&last!=='called'){var a=document.createElement('div');a.className='queue-turn-banner';a.textContent='It is your turn. Please proceed to the designated clinic area.';document.body.appendChild(a);setTimeout(function(){a.remove()},10000)}last=q.status;}).catch(function(){});}poll();setInterval(poll,20000);document.addEventListener('visibilitychange',function(){if(!document.hidden)poll()});})();</script>
 <script>

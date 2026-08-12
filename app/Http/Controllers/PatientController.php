@@ -157,7 +157,7 @@ class PatientController extends Controller
             'last_name' => 'required',
             'gender' => 'required',
             'phone_number' => 'required',
-            'college_department' => 'required',
+            'college_department' => ['required', Rule::in(array_keys(config('clinic.colleges')))],
             'home_address' => 'required',
             'present_address' => 'required',
             'age' => 'required',
@@ -168,6 +168,7 @@ class PatientController extends Controller
 
         $request->validate([
             'avatar' => 'nullable|image|max:2048|mimes:jpg,jpeg,png',
+            'college_department' => ['required', Rule::in(array_keys(config('clinic.colleges')))],
         ]);
 
         if ($request->hasFile('avatar') && $request->file('avatar')->isValid()) {
@@ -311,8 +312,13 @@ class PatientController extends Controller
                 ->where('doctor_id', $request->user()->id)->exists(), 403);
         }
         $this->normalizeHealthExaminationRecord($patient);
+        $latestAssessment = $patient->patientAccount
+            ? $patient->patientAccount->latestAssessment()
+                ->with(['medicalHistories', 'familyHistories', 'medications', 'nursingInterventions'])
+                ->first()
+            : null;
          
-        return view('patients.show', compact('patient'));
+        return view('patients.show', compact('patient', 'latestAssessment'));
     }
 
     private function normalizeHealthExaminationRecord(Patient $patient)

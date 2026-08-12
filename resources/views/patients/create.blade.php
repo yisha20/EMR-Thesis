@@ -736,4 +736,15 @@
         margin: 0;
         }
     </style> 
+    <script>
+    (function () {
+        var select = document.getElementById('cd');
+        var colleges = @json(config('clinic.colleges'));
+        select.innerHTML = '<option value="">Select college</option>' + Object.keys(colleges).map(function (code) {
+            return '<option value="' + code + '">' + colleges[code] + ' (' + code + ')</option>';
+        }).join('');
+        select.value = @json(old('college_department', ''));
+        select.required = true;
+    })();
+    </script>
 @stop

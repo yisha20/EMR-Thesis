@@ -33,7 +33,7 @@ class StudentDigitalIntakeTest extends TestCase
             'email' => 'new-student@example.test',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-            'college_department' => 'College of Science and Mathematics',
+            'college_department' => 'CSM',
             'contact_number' => '09171234567',
             'gender' => 'Female',
             'birth_date' => '2006-02-14',
@@ -64,7 +64,7 @@ class StudentDigitalIntakeTest extends TestCase
             'middle_name' => 'IIT',
             'last_name' => 'Student',
             'email' => 'new-student@example.test',
-            'college_department' => 'College of Science and Mathematics',
+            'college_department' => 'CSM',
             'contact_number' => '09171234567',
             'gender' => 'Female',
             'birth_date' => '2006-02-14',
@@ -83,6 +83,7 @@ class StudentDigitalIntakeTest extends TestCase
     {
         Role::firstOrCreate(['name' => 'Student']);
         $this->post(route('student.register.store'), $this->registrationData('2026-1020', 'login-student@example.test'));
+
 
         $this->post(route('login'), [
             'email' => 'login-student@example.test',
@@ -382,6 +383,7 @@ class StudentDigitalIntakeTest extends TestCase
             'id_number' => 'EMPTY-1001',
             'first_name' => 'Empty',
             'last_name' => 'History',
+            'birthdate' => '2003-07-19',
             'status' => 'Active',
             'added_by' => $nurse->id,
         ]);
@@ -406,6 +408,7 @@ class StudentDigitalIntakeTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Empty')
             ->assertSee('History')
+            ->assertSee('value="2003-07-19"', false)
             ->assertSee('Observation');
 
         $record = $patient->healthExaminationRecord()->firstOrFail();
@@ -824,7 +827,7 @@ class StudentDigitalIntakeTest extends TestCase
         $response->assertStatus(200)
             ->assertSee('Latest Clinic Concern')
             ->assertSee($complaint->chief_complaint)
-            ->assertSee('Available Clinic Staff')
+            ->assertSee('Clinic Available Staff')
             ->assertSee('Available Services')
             ->assertSee('Important Information')
             ->assertSee('Submit New Concern')
@@ -833,6 +836,12 @@ class StudentDigitalIntakeTest extends TestCase
             ->assertDontSee('Consultations by Service')
             ->assertDontSee('Complaint Status Summary')
             ->assertDontSee('Daily Consultation Trend');
+
+        $this->actingAs($user)->get(route('patient.clinic-staff'))
+            ->assertOk()
+            ->assertSee('Available Clinic Staff')
+            ->assertSee('Sittie Aina S. Derogongan')
+            ->assertSee('Emelio T. Lozano');
     }
 
     public function test_student_can_view_complaint_history_and_profile_pages()
@@ -898,7 +907,7 @@ class StudentDigitalIntakeTest extends TestCase
             'middle_name' => $user->middle_name,
             'last_name' => $user->last_name,
             'email' => $user->email,
-            'college_department' => 'College of Engineering',
+            'college_department' => 'COE',
             'contact_number' => '09170000000',
             'gender' => $user->gender,
             'birth_date' => $user->birthdate,
@@ -961,7 +970,7 @@ class StudentDigitalIntakeTest extends TestCase
             'email' => $email,
             'password' => 'password123',
             'password_confirmation' => 'password123',
-            'college_department' => 'College of Engineering',
+            'college_department' => 'COE',
             'contact_number' => '09171234567',
             'gender' => 'Female',
             'birth_date' => '2006-02-14',

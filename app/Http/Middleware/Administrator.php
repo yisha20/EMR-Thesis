@@ -17,7 +17,7 @@ class Administrator
     public function handle($request, Closure $next)
     {
         $auth = Auth::user();
-        if ($auth->role_id == 1) {
+        if ($auth && $auth->role && strcasecmp($auth->role->name, 'Administrator') === 0) {
             return $next($request);
         } else {
             return redirect()->route('errors.admin');

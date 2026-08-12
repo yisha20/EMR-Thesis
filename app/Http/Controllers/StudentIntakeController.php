@@ -22,14 +22,7 @@ class StudentIntakeController extends Controller
     {
         $student = $request->user()->student()->with('user')->firstOrFail();
         $currentComplaint = $student->complaints()->latest('submitted_at')->first();
-        $clinicStaff = User::query()
-            ->where('status', 'Active')
-            ->whereHas('role', function ($query) {
-                $query->whereIn('name', ['Doctor', 'Nurse', 'Staff']);
-            })
-            ->orderBy('first_name')
-            ->orderBy('last_name')
-            ->get();
+        $consultationHours = collect(config('clinic.doctor_consultation_hours', []));
         $services = Service::query()
             ->where('status', 'Active')
             ->orderBy('name')
@@ -41,7 +34,14 @@ class StudentIntakeController extends Controller
         $dependents = $account && $account->patient_type === 'faculty' ? $account->dependents()->latest()->get() : collect();
         $complaintOptions = CommonComplaintOption::where('is_active', true)->orderBy('category')->orderBy('display_order')->get()->groupBy('category');
 
-        return view('student.dashboard', compact('student', 'currentComplaint', 'clinicStaff', 'services', 'account', 'activeQueue', 'assessment', 'dependents', 'complaintOptions'));
+        return view('student.dashboard', compact('student', 'currentComplaint', 'consultationHours', 'services', 'account', 'activeQueue', 'assessment', 'dependents', 'complaintOptions'));
+    }
+
+    public function clinicStaff()
+    {
+        return view('student.clinic-staff', [
+            'clinicStaff' => collect(config('clinic.staff_directory', [])),
+        ]);
     }
 
     public function index(Request $request)

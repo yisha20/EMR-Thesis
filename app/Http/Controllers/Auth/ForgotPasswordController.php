@@ -32,6 +32,7 @@ class ForgotPasswordController extends Controller
 
     public function sendResetLinkEmail(Request $request)
     {
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
         $request->validate(['email' => 'required|email']);
         $user = User::where('email', $request->email)->first();
         // Always invoke the broker so token generation, hashing and expiry

@@ -99,6 +99,7 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
         $imagePath = null;
         $selectedRole = Role::find($request->role_id);
         $roleName = $selectedRole ? strtolower($selectedRole->name) : '';
@@ -258,7 +259,9 @@ class UserController extends Controller
             'student_id_number' => $isStudent
                 ? ['required', 'string', 'max:255', Rule::unique('students', 'student_id_number')->ignore($studentRecordId)]
                 : 'nullable',
-            'college_department' => $isStudent ? 'required|string|max:255' : 'nullable',
+            'college_department' => $isStudent
+                ? ['required', Rule::in(array_keys(config('clinic.colleges')))]
+                : 'nullable',
         ]);
 
         if ($selectedRole && $selectedRole->name === 'Doctor') {
@@ -329,6 +332,39 @@ class UserController extends Controller
                     'present_address' => $validated['present_address'],
                 ]
             );
+        }
+
+        // Patient portal identity is stored in users/students, while the nurse and
+        // doctor workspaces read the linked patients row. Keep both views of the
+        // same person synchronized after an administrator edits the user profile.
+        $account = $user->patientAccount()->with('patient')->first();
+        if ($account && ! $account->patient_id && $account->identifier) {
+            $matchingPatient = \App\Patient::where('id_number', $account->identifier)->first();
+            if ($matchingPatient) {
+                $account->update(['patient_id' => $matchingPatient->id]);
+                $account->setRelation('patient', $matchingPatient);
+            }
+        }
+        if ($account && $account->patient) {
+            $student = $user->student()->first();
+            $account->patient->update([
+                'first_name' => $user->first_name,
+                'middle_name' => $user->middle_name,
+                'last_name' => $user->last_name,
+                'gender' => $user->gender,
+                'email' => $user->email,
+                'phone_number' => $user->phone_number,
+                'civil_status' => $user->civil_status,
+                'age' => $user->age,
+                'birthdate' => $user->birthdate,
+                'home_address' => $user->home_address,
+                'present_address' => $user->present_address,
+                'college_department' => optional($student)->college_department
+                    ?: $account->patient->college_department,
+                'type' => $account->type_label,
+                'avatar' => $user->avatar,
+                'updated_by' => $request->user()->id,
+            ]);
         }
 
         ActivityLogger::log('updated user (' . $user->fullName() . ')');

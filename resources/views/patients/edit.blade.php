@@ -108,7 +108,8 @@
                                     </div>
                                     <div class="form-group">
                                         <label for="bdate">Birth Date:</label>
-                                        <input id="bdate" type="date" class="form-control" name="birthdate" placeholder="Birth Date *" value="{{ $patient->birthdate }}" />
+                                        <input id="bdate" type="date" class="form-control @error('birthdate') is-invalid @enderror" name="birthdate" placeholder="Birth Date *" value="{{ old('birthdate', $patient->birthdate ? $patient->birthdate->format('Y-m-d') : '') }}" />
+                                        @error('birthdate')<span class="invalid-feedback"><strong>{{ $message }}</strong></span>@enderror
                                     </div>
                                     <div class="form-group">
                                         <label for="civil_status">Civil Status:</label>
@@ -758,4 +759,17 @@
         margin: 0;
         }
     </style> 
+    <script>
+    (function () {
+        var select = document.getElementById('cd');
+        var colleges = @json(config('clinic.colleges'));
+        var current = @json(old('college_department', $patient->college_department));
+        select.innerHTML = '<option value="">Select college</option>' + Object.keys(colleges).map(function (code) {
+            return '<option value="' + code + '">' + colleges[code] + ' (' + code + ')</option>';
+        }).join('');
+        if (colleges[current]) select.value = current;
+        else if (current) select.insertAdjacentHTML('afterbegin', '<option selected disabled>Legacy value: ' + String(current).replace(/[<>&"]/g, '') + ' — select an approved college</option>');
+        select.required = true;
+    })();
+    </script>
 @stop

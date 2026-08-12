@@ -9,7 +9,7 @@
 
     $details = [
         ['label' => ucfirst($account->patient_type) . ' ID Number', 'value' => $account->identifier ?: $student->student_id_number],
-        ['label' => 'College / Department', 'value' => $student->college_department],
+        ['label' => 'College / Department', 'value' => \App\Support\College::display($student->college_department)],
         ['label' => 'Email Address', 'value' => $student->email ?: $student->user->email],
         ['label' => 'Contact Number', 'value' => $student->contact_number],
         ['label' => 'Gender', 'value' => $student->gender],

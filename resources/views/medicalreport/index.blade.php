@@ -49,6 +49,7 @@
                                 ? trim($patient->last_name . ', ' . $patient->first_name . ' ' . $patient->middle_name)
                                 : 'Patient unavailable';
                             $prescriptionPanelId = $record->prescription ? 'record-prescription-' . $record->prescription->id : null;
+                            $medicalCertificate = optional($record->consultation)->issuedMedicalCertificate;
                         @endphp
                         <tr>
                             <td><strong>{{ $patientName }}</strong></td>
@@ -60,14 +61,14 @@
                             <td>{{ $record->attending_physician ?: 'Not assigned' }}</td>
                             <td class="action-cell">
                                 <div class="table-action-group">
-                                    @if ($patient)
-                                        <a href="{{ route('patients.show', $patient->id) }}" class="table-action-button" aria-label="View student profile" title="View student profile" data-toggle="tooltip"><i class="fa fa-user"></i></a>
-                                        <a href="{{ route('patients.edit', $patient->id) }}" class="table-action-button" aria-label="Edit profile and medical history" title="Edit profile and medical history" data-toggle="tooltip"><i class="fa fa-edit"></i></a>
+                                    @if ($medicalCertificate)
+                                        <a href="{{ route('medical-certificates.show', $medicalCertificate) }}" class="table-action-button" aria-label="View medical certificate" title="View medical certificate" data-toggle="tooltip"><i class="fa fa-file-text"></i></a>
                                     @endif
                                     @if ($record->prescription)
                                         <button type="button" class="table-action-button btn" aria-label="View prescription" title="View prescription" data-toggle="tooltip" data-prescription-modal="template-{{ $prescriptionPanelId }}" data-prescription-title="{{ $record->prescription->prescription_number }}"><i class="fa fa-file-text-o"></i></button>
-                                    @else
-                                        <a href="{{ route('medical-records.edit', $record->id) }}" class="table-action-button" aria-label="View consultation details" title="View consultation details" data-toggle="tooltip"><i class="fa fa-file-text-o"></i></a>
+                                    @endif
+                                    @if (!$medicalCertificate && !$record->prescription)
+                                        <span class="text-muted" aria-label="No document available">—</span>
                                     @endif
                                 </div>
                             </td>

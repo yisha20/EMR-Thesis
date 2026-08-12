@@ -70,12 +70,12 @@
                     <div class="student-register-grid">
                         @if ($accountType === 'student')
                             @include('student.auth.partials.field', ['name' => 'student_id_number', 'label' => 'Student ID Number', 'required' => true])
-                            @include('student.auth.partials.field', ['name' => 'college_department', 'label' => 'College / Department', 'required' => true])
+                            <div class="form-group"><label for="college_department">College / Department <span aria-hidden="true">*</span></label><select id="college_department" name="college_department" class="form-control @error('college_department') is-invalid @enderror" required><option value="">Select college</option>@foreach($colleges as $code => $name)<option value="{{ $code }}" {{ old('college_department') === $code ? 'selected' : '' }}>{{ $name }} ({{ $code }})</option>@endforeach</select>@error('college_department')<span class="invalid-feedback">{{ $message }}</span>@enderror</div>
                             @include('student.auth.partials.field', ['name' => 'program', 'label' => 'Program'])
                             @include('student.auth.partials.field', ['name' => 'year_level', 'label' => 'Year Level'])
                         @elseif ($accountType === 'faculty')
                             @include('student.auth.partials.field', ['name' => 'faculty_id_number', 'label' => 'Faculty / Employee ID Number', 'required' => true])
-                            @include('student.auth.partials.field', ['name' => 'college_department', 'label' => 'College / Office / Department', 'required' => true])
+                            <div class="form-group"><label for="college_department">College <span aria-hidden="true">*</span></label><select id="college_department" name="college_department" class="form-control @error('college_department') is-invalid @enderror" required><option value="">Select college</option>@foreach($colleges as $code => $name)<option value="{{ $code }}" {{ old('college_department') === $code ? 'selected' : '' }}>{{ $name }} ({{ $code }})</option>@endforeach</select><small>Administrative units outside these colleges require clinic staff assistance.</small>@error('college_department')<span class="invalid-feedback">{{ $message }}</span>@enderror</div>
                             @include('student.auth.partials.field', ['name' => 'position_designation', 'label' => 'Position / Designation', 'required' => true])
                             @include('student.auth.partials.field', ['name' => 'employment_type', 'label' => 'Employment Type'])
                         @else
@@ -119,6 +119,7 @@
                         @include('student.auth.partials.field', ['name' => 'password', 'label' => 'Password', 'type' => 'password', 'required' => true, 'autocomplete' => 'new-password'])
                         @include('student.auth.partials.field', ['name' => 'password_confirmation', 'label' => 'Confirm Password', 'type' => 'password', 'required' => true, 'autocomplete' => 'new-password'])
                     </div>
+                    <p class="password-guidance">Use an email address that you can access. This will be used for account verification and password recovery.</p>
                     <p class="password-guidance">Use at least 8 characters. A longer mix of letters, numbers, and symbols is recommended.</p>
                     @if ($isDependent)
                         <label class="verification-consent"><input type="checkbox" name="verification_consent" value="1" required {{ old('verification_consent') ? 'checked' : '' }}> I consent to verification of the sponsor relationship. <span aria-hidden="true">*</span></label>

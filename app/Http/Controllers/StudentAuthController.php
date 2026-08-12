@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Throwable;
+use Illuminate\Validation\Rule;
 
 class StudentAuthController extends Controller
 {
@@ -38,11 +39,13 @@ class StudentAuthController extends Controller
         return view('student.auth.register', [
             'accountType' => $accountType,
             'relationships' => self::RELATIONSHIPS,
+            'colleges' => config('clinic.colleges'),
         ]);
     }
 
     public function register(Request $request)
     {
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
         $data = $request->validate([
             'account_type' => 'required|in:student,faculty,dependent',
             'student_id_number' => 'required_if:account_type,student|nullable|string|max:50|unique:students,student_id_number|unique:patient_accounts,student_id_number',
@@ -61,7 +64,10 @@ class StudentAuthController extends Controller
             'suffix' => 'nullable|string|max:20',
             'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'college_department' => 'required_unless:account_type,dependent|nullable|string|max:255',
+            'college_department' => [
+                'required_unless:account_type,dependent', 'nullable',
+                Rule::in(array_keys(config('clinic.colleges'))),
+            ],
             'program' => 'nullable|string|max:255',
             'year_level' => 'nullable|string|max:50',
             'position_designation' => 'required_if:account_type,faculty|nullable|string|max:255',
@@ -164,7 +170,8 @@ class StudentAuthController extends Controller
                     'dependent_relationship' => $data['dependent_relationship'] ?? null,
                     'dependent_relationship_details' => $data['dependent_relationship_details'] ?? null,
                     'verification_consent' => (bool) ($data['verification_consent'] ?? false),
-                    'verification_status' => $data['account_type'] === 'dependent' ? 'pending_verification' : 'verified',
+                    // Reuse the existing enum; user.status identifies email verification specifically.
+                    'verification_status' => 'pending_verification',
                     'health_assessment_status' => 'not_started',
                 ]);
 
@@ -173,11 +180,13 @@ class StudentAuthController extends Controller
                     'action' => ucfirst($data['account_type']) . ' registered account: ' . $fullName,
                     'description' => 'Patient portal self-registration completed.',
                 ]);
+
             });
         } catch (Throwable $exception) {
             if ($exception instanceof \Illuminate\Validation\ValidationException) {
                 throw $exception;
             }
+            if (app()->environment('testing')) throw $exception;
             report($exception);
 
             return redirect()->back()
@@ -186,6 +195,6 @@ class StudentAuthController extends Controller
         }
 
         return redirect()->route('login')
-            ->with('success', 'Your patient portal account was created. Sign in to complete your health assessment.');
+            ->with('success', 'Your patient portal account was created. You can now sign in.');
     }
 }
