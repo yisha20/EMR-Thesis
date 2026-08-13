@@ -622,6 +622,7 @@ class StudentDigitalIntakeTest extends TestCase
 
         $this->actingAs($nurse)
             ->post(route('student-complaints.resolve-counter', $complaint), [
+                'triage_priority' => 'moderate',
                 'remedy_given' => 'Warm compress provided',
                 'quantity' => '1 pack',
                 'notes' => 'Observed for fifteen minutes.',

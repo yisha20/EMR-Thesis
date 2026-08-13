@@ -92,7 +92,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="pagination justify-content-center">{{ $patients->links() }}</div>
+        @include('includes.record-pagination', ['paginator' => $patients])
     </div>
 </div>
 @stop

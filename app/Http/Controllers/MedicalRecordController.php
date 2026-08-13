@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use App\Support\DateScope;
 
 class MedicalRecordController extends Controller
 {
@@ -43,6 +44,7 @@ class MedicalRecordController extends Controller
 			->when($date, function ($query) use ($date) {
 				$query->whereDate('date_of_consultation', $date);
 			})
+			->when(! $date, function ($query) use ($request) { DateScope::apply($query,$request,'date_of_consultation'); })
 			->orderByDesc('date_of_consultation')
 			->orderByDesc('id')
 			->paginate(15)

@@ -93,6 +93,12 @@ class ClinicMonitoringService
     private function dataChecks(&$checks, $criticalOnly)
     {
         $this->archiveChecks($checks);
+        $missingTriage=Schema::hasTable('counter_services')?DB::table('counter_services as s')->join('student_complaints as c','c.id','=','s.student_complaint_id')->where(function($q){$q->whereNull('c.triage_priority')->orWhere('c.triage_priority','unassigned');})->count():0;
+        $missingCounterNurse=Schema::hasTable('counter_services')?DB::table('counter_services')->whereNull('handled_by')->count():0;
+        $missingDoctor=Schema::hasTable('consultations')?DB::table('consultations')->where('status','Completed')->whereNull('doctor_id')->count():0;
+        $this->add($checks,'counter_missing_triage','Counter-resolved Missing Triage',$missingTriage,$missingTriage?'warning':'healthy','medium','workflow',$missingTriage?'Completed counter cases have no recorded triage.':'Completed counter cases have recorded triage.');
+        $this->add($checks,'counter_missing_nurse','Counter Service Missing Nurse',$missingCounterNurse,$missingCounterNurse?'warning':'healthy','medium','workflow',$missingCounterNurse?'Completed counter services lack responsible staff.':'Counter service responsibility is recorded.');
+        $this->add($checks,'consultation_missing_doctor','Completed Consultation Missing Doctor',$missingDoctor,$missingDoctor?'warning':'healthy','medium','workflow',$missingDoctor?'Completed consultations lack a responsible doctor.':'Completed consultation responsibility is recorded.');
         if (! Schema::hasTable('clinic_queues')) return;
         $active=['waiting','called','serving'];
         $duplicates=DB::table('clinic_queues')->select('student_complaint_id')->whereIn('status',$active)->whereNotNull('student_complaint_id')->groupBy('student_complaint_id')->havingRaw('COUNT(*) > 1')->get()->count();

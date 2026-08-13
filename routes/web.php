@@ -84,6 +84,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/student/complaints/{complaint}/attachment', 'StudentIntakeController@attachment')->name('student.complaints.attachment');
 
     Route::middleware('role:Administrator,Doctor,Nurse,Staff')->group(function () {
+    Route::get('/reports/monthly-census', 'MonthlyCensusController@index')->name('reports.monthly-census');
+    Route::get('/reports/monthly-census/print', 'MonthlyCensusController@print')->name('reports.monthly-census.print');
+    Route::get('/reports/monthly-census/pdf', 'MonthlyCensusController@pdf')->name('reports.monthly-census.pdf');
     Route::get('/nurse/intakes/create', 'EmergencyIntakeController@create')->middleware('role:Administrator,Nurse,Staff')->name('emergency-intakes.create');
     Route::get('/nurse/intakes/search', 'EmergencyIntakeController@search')->middleware('role:Administrator,Nurse,Staff')->name('emergency-intakes.search');
     Route::post('/nurse/intakes', 'EmergencyIntakeController@store')->middleware('role:Administrator,Nurse,Staff')->name('emergency-intakes.store');

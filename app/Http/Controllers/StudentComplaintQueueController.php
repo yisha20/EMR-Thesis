@@ -23,6 +23,7 @@ use Illuminate\Http\File;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use App\Support\DateScope;
 
 class StudentComplaintQueueController extends Controller
 {
@@ -47,8 +48,11 @@ class StudentComplaintQueueController extends Controller
             ->when($request->filled('status'), function ($query) use ($request) {
                 $query->where('status', $request->status);
             })
+            ->tap(function ($query) use ($request) {
+                DateScope::apply($query,$request,'submitted_at',['Pending','Reviewed','Forwarded','In Consultation']);
+            })
             ->latest('submitted_at')
-            ->paginate(20)
+            ->paginate(in_array((int)$request->input('per_page'),[15,25,50],true)?(int)$request->per_page:15)
             ->appends($request->query());
 
         $searchedStudent = null;
@@ -138,11 +142,12 @@ class StudentComplaintQueueController extends Controller
     public function resolveCounter(Request $request, StudentComplaint $complaint)
     {
         $data = $request->validate([
+            'triage_priority' => 'required|in:low,moderate,high,urgent',
             'remedy_given' => 'required|string|max:5000',
             'quantity' => 'nullable|string|max:100',
             'notes' => 'nullable|string|max:5000',
             'outcome' => 'required|in:Resolved,Advised to return if symptoms persist,Referred for consultation',
-        ]);
+        ], ['triage_priority.required' => 'Please assign the patient\'s triage priority before selecting the next action.']);
 
         abort_unless($complaint->status === 'Reviewed', 422, 'The complaint must be reviewed before counter resolution.');
 
@@ -151,6 +156,7 @@ class StudentComplaintQueueController extends Controller
             abort_unless($complaint->status === 'Reviewed', 422, 'The complaint has already been processed.');
             $patient = $this->syncPatient($complaint, $request, true);
             $handledAt = now();
+            $complaint->forceFill(['triage_priority'=>$data['triage_priority'],'urgency_level'=>ucfirst($data['triage_priority'])])->save();
 
             $counterService = CounterService::create([
                 'student_complaint_id' => $complaint->id,
@@ -179,7 +185,7 @@ class StudentComplaintQueueController extends Controller
                     'chief_complaint' => $complaint->chief_complaint,
                     'symptoms_description' => $complaint->symptoms_description,
                     'history_of_present_illness' => $complaint->symptoms_description,
-                    'urgency_level' => $complaint->urgency_level,
+                    'urgency_level' => ucfirst($complaint->triage_priority),
                     'recommendation' => $data['remedy_given'],
                     'findings' => $data['notes'] ?? null,
                     'submitted_at' => $complaint->submitted_at,
@@ -217,7 +223,7 @@ class StudentComplaintQueueController extends Controller
             'priority' => 'required|in:Low,Moderate,High,Urgent',
             'nurse_notes' => 'nullable|string|max:5000',
             'doctor_id' => 'required|integer|exists:users,id',
-        ]);
+        ], ['priority.required' => 'Please assign the patient\'s triage priority before selecting the next action.']);
 
         abort_unless($complaint->status === 'Reviewed', 422, 'The complaint must be reviewed before forwarding.');
 

@@ -29,6 +29,7 @@
                 </div>
                 <dl class="health-record-summary">
                     <div><dt>Chief Complaint</dt><dd>{{ $record->chief_complaint ?: 'Not specified' }}</dd></div>
+                    <div><dt>Triage</dt><dd>{{ $record->urgency_level && strtolower($record->urgency_level) !== 'unassigned' ? $record->urgency_level : 'Not recorded' }}</dd></div>
                     <div><dt>{{ $isPrescription ? 'Prescription Summary' : ($isCounter ? 'Action Taken' : 'Diagnosis / Action') }}</dt><dd>{{ $action ?: 'Not specified' }}</dd></div>
                     <div><dt>{{ $isCounter ? 'Handled By' : 'Doctor' }}</dt><dd>{{ $handledBy ?: 'Not assigned' }}</dd></div>
                     @if (!$isCounter && !$isPrescription && $record->medication_taken)<div><dt>Prescription</dt><dd>{{ $record->medication_taken }}</dd></div>@endif

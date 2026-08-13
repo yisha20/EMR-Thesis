@@ -87,6 +87,7 @@ if ($sidebarRoleName === 'Administrator') {
             <a class="sidebar-tooltip-trigger {{ request()->is('student-complaints*') ? 'active' : '' }}" href="{{ route('student-complaints.index') }}" data-toggle="tooltip" data-placement="right" data-container="body" title="{{ $sidebarRoleName === 'Doctor' ? 'Consultation Queue' : 'Student Intake Queue' }}" aria-label="{{ $sidebarRoleName === 'Doctor' ? 'Consultation Queue' : 'Student Intake Queue' }}">
                 <i class="fa fa-inbox"></i><span>{{ $sidebarRoleName === 'Doctor' ? 'Consultation Queue' : 'Student Intake Queue' }}</span>
             </a>
+            <a class="sidebar-tooltip-trigger {{ request()->routeIs('reports.monthly-census*') ? 'active' : '' }}" href="{{ route('reports.monthly-census') }}" data-toggle="tooltip" data-placement="right" data-container="body" title="Monthly Clinic Census" aria-label="Monthly Clinic Census"><i class="fa fa-bar-chart"></i><span>Monthly Census</span></a>
             @if ($sidebarRoleName === 'Administrator')
             <a class="sidebar-tooltip-trigger {{ request()->is('users*') ? 'active' : '' }}" href="/users" data-toggle="tooltip" data-placement="right" data-container="body" title="Manage Users" aria-label="Manage Users">
                 <i class="fa fa-id-badge"></i><span>Manage Users</span>

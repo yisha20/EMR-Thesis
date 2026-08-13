@@ -10,7 +10,7 @@
     <div class="dashboard-heading">
         <p class="eyebrow">Student digital intake</p>
         <h1>{{ $isDoctorQueue ? 'Consultation Queue' : 'Complaint Queue' }}</h1>
-        <span>{{ $isDoctorQueue ? 'Review complaints forwarded for doctor consultation.' : 'Review incoming student concerns and choose the appropriate clinic path.' }}</span>
+        <span>{{ ucfirst(request('date_scope','today')) }} · {{ now()->format('F j, Y') }}</span>
     </div>
 
     <form method="GET" action="{{ route('student-complaints.index') }}" class="emr-filter-bar filter-toolbar">
@@ -24,6 +24,8 @@
                 <option value="{{ $status }}" {{ request('status') === $status ? 'selected' : '' }}>{{ $status }}</option>
             @endforeach
         </select>
+        @include('includes.date-scope-filter')
+        <select name="per_page" class="form-control filter-select"><option value="15">15 per page</option><option value="25" {{ request('per_page')==25?'selected':'' }}>25 per page</option><option value="50" {{ request('per_page')==50?'selected':'' }}>50 per page</option></select>
         <div class="filter-actions">
             <button class="btn btn-primary" type="submit">Search Queue</button>
             <a href="{{ route('student-complaints.index') }}" class="btn btn-light">Reset</a>
@@ -58,7 +60,7 @@
                             <td>{{ $complaint->student_id_number }}</td>
                             <td><strong>{{ $complaint->student_name }}</strong></td>
                             <td>{{ $complaint->chief_complaint }}</td>
-                            <td><span class="urgency-badge urgency-{{ strtolower($complaint->triage_priority) }}">{{ ucfirst($complaint->triage_priority) }}</span></td>
+                            <td><span class="urgency-badge urgency-{{ strtolower($complaint->triage_priority) }}">{{ $complaint->triage_priority_label }}</span></td>
                             <td>{{ $complaint->submitted_at->format('M j, Y') }}<small class="d-block text-muted">{{ $complaint->submitted_at->format('g:i A') }}</small></td>
                             <td><span class="complaint-status status-{{ \Illuminate\Support\Str::slug($complaint->status) }}">{{ $complaint->status }}</span></td>
                             <td class="action-cell">
@@ -79,7 +81,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="pagination justify-content-center">{{ $complaints->links() }}</div>
+        @include('includes.record-pagination', ['paginator' => $complaints])
     </section>
 </div>
 @endsection

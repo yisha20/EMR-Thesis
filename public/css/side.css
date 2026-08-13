@@ -1021,6 +1021,140 @@ td .btn .fa-archive {
   border-color: var(--emr-primary);
 }
 
+.record-pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 14px 16px;
+  border-top: 1px solid #c7deea;
+  background: #fbfdff;
+}
+
+.record-pagination-summary {
+  color: #66879a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.record-pagination-links .pagination {
+  margin: 0;
+  justify-content: flex-end;
+}
+
+.record-pagination-links .page-link {
+  min-width: 34px;
+  height: 36px;
+  margin-left: -1px;
+  padding: 7px 10px;
+  border-color: #b9d6e5;
+  background: #fff;
+  color: #2589ba;
+  text-align: center;
+  box-shadow: none;
+}
+
+.record-pagination-links .page-item:first-child .page-link { border-radius: 4px 0 0 4px; }
+.record-pagination-links .page-item:last-child .page-link { border-radius: 0 4px 4px 0; }
+.record-pagination-links .page-item.active .page-link {
+  z-index: 2;
+  border-color: #3298c6;
+  background: #3298c6;
+  color: #fff;
+}
+.record-pagination-links .page-item.disabled .page-link { color: #93a9b5; background: #f7fafc; }
+
+body.dark-mode .record-pagination-bar { border-color: var(--emr-line); background: var(--emr-surface-soft); }
+body.dark-mode .record-pagination-links .page-link { border-color: var(--emr-line); background: var(--emr-surface); }
+
+@media (max-width: 575.98px) {
+  .record-pagination-bar { align-items: flex-start; flex-direction: column; }
+  .record-pagination-links { max-width: 100%; overflow-x: auto; }
+}
+
+/* Monthly census detail table */
+.census-detail-panel {
+  overflow: hidden;
+}
+
+.census-detail-panel > .dashboard-panel-header {
+  margin: 0;
+  padding: 18px 20px;
+  border-bottom: 1px solid #c7deea;
+}
+
+.census-table-shell {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.census-detail-table {
+  width: 100%;
+  min-width: 1050px;
+  margin: 0;
+  table-layout: fixed;
+}
+
+.census-detail-table th,
+.census-detail-table td {
+  padding: 13px 12px;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.census-detail-table th {
+  background: #f1f7fa;
+  color: #52718a;
+  font-size: 10px;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.census-detail-table td {
+  color: #173f58;
+  font-size: 12px;
+}
+
+.census-detail-table td > strong,
+.census-detail-table td > small,
+.census-detail-table td > span {
+  display: block;
+}
+
+.census-detail-table td > small,
+.census-meta-label,
+.census-staff-column span + span {
+  margin-top: 4px;
+  color: #6b8798;
+  font-size: 11px;
+}
+
+.census-date-column { width: 11%; }
+.census-patient-column { width: 12%; }
+.census-encounter-column { width: 17%; }
+.census-service-column { width: 12%; }
+.census-care-column { width: 18%; }
+.census-staff-column { width: 20%; }
+.census-status-column { width: 10%; }
+
+.census-status-column .complaint-status {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+body.dark-mode .census-detail-panel > .dashboard-panel-header { border-color: var(--emr-line); }
+body.dark-mode .census-detail-table th { background: var(--emr-surface-soft); }
+
+@media (max-width: 767.98px) {
+  .census-detail-panel > .dashboard-panel-header { align-items: flex-start; flex-direction: column; gap: 6px; }
+}
+
 .dashboard-wrap {
   padding: 0.5rem 0 2rem;
 }

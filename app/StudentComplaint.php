@@ -63,6 +63,6 @@ class StudentComplaint extends Model
     {
         return in_array($this->triage_priority, ['low', 'moderate', 'high', 'urgent'], true)
             ? ucfirst($this->triage_priority)
-            : 'Awaiting Nurse Triage';
+            : (in_array($this->status, [null, 'Pending', 'Reviewed'], true) ? 'Awaiting Nurse Triage' : 'Not recorded');
     }
 }

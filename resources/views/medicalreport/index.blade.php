@@ -21,6 +21,7 @@
                 <input type="search" name="search" value="{{ request('search') }}" placeholder="Search patient, ID, complaint, service, or physician" aria-label="Search medical records">
             </div>
             <input type="date" name="date" value="{{ request('date') }}" class="form-control filter-select" aria-label="Filter by consultation date">
+            @include('includes.date-scope-filter')
             <div class="filter-actions">
                 <button type="submit" class="btn btn-primary">Apply</button>
                 <a href="{{ route('medical-records.index') }}" class="btn btn-light">Reset</a>
@@ -85,7 +86,7 @@
             </table>
         </div>
 
-        <div class="pagination justify-content-center">{{ $medicalRecords->links() }}</div>
+        @include('includes.record-pagination', ['paginator' => $medicalRecords])
     </div>
 </div>
 

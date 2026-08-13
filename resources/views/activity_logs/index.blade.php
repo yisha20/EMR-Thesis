@@ -104,9 +104,7 @@
         </div>
 
         @if($logs->hasPages())
-            <div class="activity-history-pagination">
-                {{ $logs->links() }}
-            </div>
+            @include('includes.record-pagination', ['paginator' => $logs])
         @endif
     </section>
 </div>
