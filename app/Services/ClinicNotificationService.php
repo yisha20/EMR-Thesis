@@ -94,7 +94,7 @@ class ClinicNotificationService
         $date=now()->toDateString();
         $waiting=\App\ClinicQueue::where('queue_date',$date)->where('status','waiting')
             ->orderByRaw("CASE priority WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 WHEN 'moderate' THEN 3 WHEN 'low' THEN 4 ELSE 5 END")
-            ->orderBy('created_at')->get();
+            ->orderBy('created_at')->orderBy('id')->get();
         $next=$queueService->nextCandidate($date);
         if ($next && ! $next->next_notified_at) {
             $this->patientQueueEvent($next,'patient_next_in_queue',"You're Next in Line",

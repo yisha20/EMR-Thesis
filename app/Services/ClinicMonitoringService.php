@@ -92,6 +92,7 @@ class ClinicMonitoringService
 
     private function dataChecks(&$checks, $criticalOnly)
     {
+        $this->archiveChecks($checks);
         if (! Schema::hasTable('clinic_queues')) return;
         $active=['waiting','called','serving'];
         $duplicates=DB::table('clinic_queues')->select('student_complaint_id')->whereIn('status',$active)->whereNotNull('student_complaint_id')->groupBy('student_complaint_id')->havingRaw('COUNT(*) > 1')->get()->count();
@@ -124,6 +125,25 @@ class ClinicMonitoringService
         $this->add($checks,'failed_actions','Failed Actions',$failedActions,$failedActions?'warning':'healthy','medium','workflow',$failedActions?'Workflow actions failed during the last 24 hours.':'No workflow action failures in the last 24 hours.');
         $denials=Schema::hasTable('system_incidents')?DB::table('system_incidents')->where('category','authorization')->where('detected_at','>=',now()->subDay())->count():0;
         $this->add($checks,'authorization_denials','Unexplained 403s',$denials,$denials?'warning':'healthy','medium','authorization',$denials?'Authorization denials require classification.':'No recent authorization denials detected.');
+    }
+
+    private function archiveChecks(&$checks)
+    {
+        if (! Schema::hasTable('patient_accounts')) return;
+        $userPatient=DB::table('users as u')->join('patient_accounts as a','a.user_id','=','u.id')->join('patients as p','p.id','=','a.patient_id')
+            ->whereNotNull('u.deleted_at')->whereNull('p.deleted_at')->count();
+        $activeQueue=Schema::hasTable('clinic_queues') ? DB::table('patients as p')->join('student_complaints as c','c.patient_id','=','p.id')->join('clinic_queues as q','q.student_complaint_id','=','c.id')
+            ->whereNotNull('p.deleted_at')->whereIn('q.status',['waiting','called','serving','missed'])->count() : 0;
+        $activeComplaint=Schema::hasTable('student_complaints') ? DB::table('patients as p')->join('student_complaints as c','c.patient_id','=','p.id')
+            ->whereNotNull('p.deleted_at')->whereIn('c.status',['Pending','Reviewed','Forwarded','In Consultation'])->count() : 0;
+        $pendingConsultation=Schema::hasTable('consultations') ? DB::table('patients as p')->join('consultations as c','c.patient_id','=','p.id')
+            ->whereNotNull('p.deleted_at')->whereIn('c.status',['Pending Consultation','Called','In Consultation'])->count() : 0;
+        foreach ([
+            ['archive_user_active_patient','Archived User / Active Patient',$userPatient],
+            ['archive_patient_active_queue','Archived Patient / Active Queue',$activeQueue],
+            ['archive_patient_active_complaint','Archived Patient / Active Complaint',$activeComplaint],
+            ['archive_patient_pending_consultation','Archived Patient / Pending Consultation',$pendingConsultation],
+        ] as $item) $this->add($checks,$item[0],$item[1],$item[2],$item[2]?'warning':'healthy','high','workflow',$item[2]?$item[2].' mismatched archive records detected.':'No archive synchronization mismatch detected.');
     }
 
     private function add(&$checks,$key,$label,$count,$status,$severity,$category,$message){$checks[] = compact('key','label','count','status','severity','category','message');}

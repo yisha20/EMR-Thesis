@@ -31,7 +31,8 @@ class CounterServiceController extends Controller
     public function show(Request $request, ClinicQueue $queue)
     {
         abort_unless($queue->queue_type === 'counter'
-            && in_array($queue->status, ['waiting', 'called', 'serving'], true), 404);
+            && in_array($queue->status, ['waiting', 'called', 'serving'], true)
+            && ClinicQueue::whereKey($queue->id)->forActivePatient()->exists(), 404);
         $queue->load([
             'complaint.patient.healthExaminationRecord', 'complaint.patient.medicalRecords',
             'complaint.complaintOptions', 'account.user',

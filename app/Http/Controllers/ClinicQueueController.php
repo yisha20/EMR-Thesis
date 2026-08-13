@@ -192,7 +192,7 @@ class ClinicQueueController extends Controller
     public function live(Request $request)
     {
         $doctor=optional($request->user()->role)->name==='Doctor';
-        $entries=ClinicQueue::where('queue_date',now()->toDateString())
+        $entries=ClinicQueue::forActivePatient()->where('queue_date',now()->toDateString())
             ->whereIn('status',['waiting','called','serving','missed'])
             ->when($doctor,function($query){$query->where('queue_type','consultation');})
             ->orderBy('id')->get(['id','status','presence_status','updated_at'])->map(function($entry){

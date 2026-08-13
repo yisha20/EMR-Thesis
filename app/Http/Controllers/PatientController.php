@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use App\Services\ArchiveWorkflowService;
 
 class PatientController extends Controller
 {
@@ -20,6 +21,12 @@ class PatientController extends Controller
     public function index(Request $request)
     {
         $patients = Patient::with('patientAccount')
+            ->where('status', 'Active')
+            ->where(function ($query) {
+                $query->whereDoesntHave('patientAccount')->orWhereHas('patientAccount.user', function ($user) {
+                    $user->whereNull('deleted_at')->where('status', 'Active');
+                });
+            })
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->search;
                 $query->where(function ($query) use ($search) {
@@ -87,20 +94,16 @@ class PatientController extends Controller
             'search' => 'required',
         ]);
         
-        $patients = Patient::where('first_name', 'LIKE', '%' . $data['search'] . '%')
-            ->orWhere('id_number', 'LIKE', '%' . $data['search'] . '%')
-            ->orWhere('first_name', 'LIKE', '%' . $data['search'] . '%')
-            ->orWhere('middle_name', 'LIKE', '%' . $data['search'] . '%')
-            ->orWhere('last_name', 'LIKE', '%' . $data['search'] . '%')
-            ->orWhere('gender', 'LIKE', '%' . $data['search'] . '%')
-            ->orWhere('phone_number', 'LIKE', '%' . $data['search'] . '%')
-            ->orWhere('college_department', 'LIKE', '%' . $data['search'] . '%')
-            ->orWhere('type', 'LIKE', '%' . $data['search'] . '%')
-            ->orWhere('status', 'LIKE', '%' . $data['search'] . '%')
-            ->orWhere('home_address', 'LIKE', '%' . $data['search'] . '%')
-            ->orWhere('present_address', 'LIKE', '%' . $data['search'] . '%')
-            ->orWhere('age', 'LIKE', '%' . $data['search'] . '%')
-            ->orWhere('birthdate', 'LIKE', '%' . $data['search'] . '%')
+        $patients = Patient::where('status','Active')
+            ->where(function ($query) {
+                $query->whereDoesntHave('patientAccount')->orWhereHas('patientAccount.user', function ($user) {
+                    $user->whereNull('deleted_at')->where('status','Active');
+                });
+            })->where(function ($query) use ($data) {
+                foreach (['first_name','id_number','middle_name','last_name','gender','phone_number','college_department','type','home_address','present_address','age','birthdate'] as $field) {
+                    $query->orWhere($field, 'LIKE', '%' . $data['search'] . '%');
+                }
+            })
             ->paginate(20);
 
         return view('patients.search', [
@@ -678,16 +681,12 @@ class PatientController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy($id, ArchiveWorkflowService $archives)
     {
         $patient = Patient::findOrFail($id);
-        $patient->archived_by = auth()->id();
-        $patient->save();
-        $patient->delete();
-
-        ActivityLogger::log(auth()->user()->name . ' archived patient (' . $patient->first_name . ' ' . $patient->last_name . ')');
-
-        return redirect()->back()->with('success', 'A patient has been archived.');
+        try { $archives->archivePatient($patient->id, auth()->id()); }
+        catch (\DomainException $e) { return redirect()->back()->with('error', $e->getMessage()); }
+        return redirect()->back()->with('success', 'Patient and linked account archived. Historical clinical records were preserved.');
     }
 
     public function deletePatient($id)
@@ -705,7 +704,7 @@ class PatientController extends Controller
         return redirect()->back()->with('success', 'A patient has been deleted permanently.');
     }
 
-    public function restorePatient($id)
+    public function restorePatient($id, ArchiveWorkflowService $archives)
     {
         $patient = Patient::withTrashed()->where('id', $id)->first();
 
@@ -713,11 +712,7 @@ class PatientController extends Controller
             return redirect()->back()->with('error', 'The system was unable to restore the patient.');
         }
 
-        $patient->restore();
-        $patient->archived_by = null;
-        $patient->save();
-
-        ActivityLogger::log(auth()->user()->name . ' restored patient (' . $patient->first_name . ' ' . $patient->last_name . ')');
+        $archives->restorePatient($id, auth()->id());
         
         return redirect()->back()->with('success', 'A patient has been restored successfully!');
     }

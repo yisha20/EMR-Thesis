@@ -29,6 +29,13 @@ class StudentComplaintQueueController extends Controller
     public function index(Request $request)
     {
         $complaints = StudentComplaint::with(['student.user', 'reviewer'])
+            ->whereIn('status', ['Pending', 'Reviewed', 'Forwarded', 'In Consultation'])
+            ->whereHas('patient', function ($patient) {
+                $patient->whereNull('deleted_at')->where('status', 'Active');
+            })
+            ->whereHas('patientAccount.user', function ($user) {
+                $user->whereNull('deleted_at')->where('status', 'Active');
+            })
             ->when($request->user()->role->name === 'Doctor', function ($query) use ($request) {
                 $query->whereHas('consultation', function ($consultation) use ($request) {
                     $consultation->where('doctor_id', $request->user()->id);

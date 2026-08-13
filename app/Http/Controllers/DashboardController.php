@@ -21,10 +21,10 @@ class DashboardController extends Controller
         $roleName = $request->user()->role->name;
         $today = today();
         $totalPatients = Patient::count();
-        $pendingComplaints = StudentComplaint::where('status', 'Pending')->count();
+        $pendingComplaints = $this->activeComplaints()->where('status', 'Pending')->count();
         $consultationsToday = MedicalRecord::whereDate('date_of_consultation', $today)->count();
         $activeServices = Service::where('status', 'Active')->count();
-        $reviewedComplaints = StudentComplaint::where('status', 'Reviewed')->count();
+        $reviewedComplaints = $this->activeComplaints()->where('status', 'Reviewed')->count();
         $patientsToday = Patient::where(function ($query) use ($today) {
             $query->whereDate('date_registered', $today)
                 ->orWhere(function ($query) use ($today) {
@@ -40,8 +40,10 @@ class DashboardController extends Controller
 
         if ($roleName === 'Doctor') {
             $pendingConsultations = Consultation::where('doctor_id', $request->user()->id)
+                ->whereHas('patient', fn($q) => $q->whereNull('deleted_at')->where('status','Active'))
                 ->whereIn('status', ['Pending Consultation', 'Called'])->count();
             $inConsultation = Consultation::where('doctor_id', $request->user()->id)
+                ->whereHas('patient', fn($q) => $q->whereNull('deleted_at')->where('status','Active'))
                 ->where('status', 'In Consultation')->count();
             $completedToday = Consultation::where('doctor_id', $request->user()->id)
                 ->where('status', 'Completed')->whereDate('completed_at', $today)->count();
@@ -78,6 +80,7 @@ class DashboardController extends Controller
         $nextConsultation = null;
         if (in_array($roleName, ['Nurse', 'Staff'], true)) {
             $nextConsultation = Consultation::with(['complaint', 'patient'])
+                ->whereHas('patient', fn($q) => $q->whereNull('deleted_at')->where('status','Active'))
                 ->where('status', 'Pending Consultation')
                 ->orderByRaw("CASE priority WHEN 'High' THEN 1 WHEN 'Moderate' THEN 2 ELSE 3 END")
                 ->orderBy('forwarded_at')
@@ -87,10 +90,11 @@ class DashboardController extends Controller
         $emergencyEncounters=collect();
         if (in_array($roleName,['Administrator','Nurse','Staff','Doctor'],true)) {
             $emergencyEncounters=EmergencyEncounter::with(['patient','doctor'])->whereIn('status',['active','waiting'])
+                ->whereHas('patient', fn($q) => $q->whereNull('deleted_at')->where('status','Active'))
                 ->when($roleName==='Doctor',function($q)use($request){$q->where('assigned_doctor_id',$request->user()->id);})
                 ->orderByRaw("CASE triage_priority WHEN 'emergency' THEN 1 WHEN 'high' THEN 2 WHEN 'moderate' THEN 3 ELSE 4 END")->orderBy('arrival_at')->get();
             $queueEntries=ClinicQueue::with(['complaint.student.user','account.user','consultation.forwarder','doctor'])
-                ->where('queue_date',$today)->whereIn('status',['waiting','called','serving','missed'])
+                ->forActivePatient()->where('queue_date',$today)->whereIn('status',['waiting','called','serving','missed'])
                 ->when($roleName==='Doctor',function($query) use ($request) {
                     $query->where('queue_type','consultation')
                         ->where('assigned_doctor_id', $request->user()->id)
@@ -114,6 +118,13 @@ class DashboardController extends Controller
             'recentConsultations',
             'nextConsultation','queueEntries','nextQueue','queuePolicy','emergencyEncounters'
         ));
+    }
+
+    private function activeComplaints()
+    {
+        return StudentComplaint::query()
+            ->whereHas('patient', fn($q) => $q->whereNull('deleted_at')->where('status','Active'))
+            ->whereHas('patientAccount.user', fn($q) => $q->whereNull('deleted_at')->where('status','Active'));
     }
 
     private function kpisForRole($roleName, array $counts)

@@ -40,7 +40,12 @@
                                     @csrf @method('DELETE')
                                     <a href="{{ route('users.show', $user->id) }}" class="table-action-button" aria-label="View user" title="View user" data-toggle="tooltip"><i class="fa fa-eye"></i></a>
                                     <a href="{{ route('users.edit', $user->id) }}" class="table-action-button" aria-label="Edit user" title="Edit user" data-toggle="tooltip"><i class="fa fa-edit"></i></a>
-                                    <button type="submit" class="table-action-button table-action-danger btn" aria-label="Archive user" title="Archive user" data-toggle="tooltip" data-confirm="Archive {{ $user->fullName() }}?" data-confirm-title="Archive user"><i class="fa fa-archive"></i></button>
+                                    @php
+                                        $archivePatient = optional($user->patientAccount)->patient;
+                                        $archiveCounts = $archivePatient ? app(\App\Services\ArchiveWorkflowService::class)->countsForPatient($archivePatient->id) : ['pending_complaints'=>0,'waiting_queues'=>0,'pending_consultations'=>0,'blocked'=>false];
+                                        $archiveMessage = "Archive User?\n\nThis will:\n- deactivate the user account;\n- archive the linked patient profile;\n- remove the patient from active clinic queues;\n- preserve historical medical records.\n\nPending complaints: {$archiveCounts['pending_complaints']}\nWaiting queue entries: {$archiveCounts['waiting_queues']}\nPending consultations: {$archiveCounts['pending_consultations']}";
+                                    @endphp
+                                    <button type="submit" class="table-action-button table-action-danger btn" aria-label="Archive user" title="{{ $archiveCounts['blocked'] ? 'Archive unavailable while the patient has an active clinic encounter.' : 'Archive user' }}" data-toggle="tooltip" data-confirm="{{ $archiveMessage }}" data-confirm-title="Archive user" {{ $archiveCounts['blocked'] ? 'disabled' : '' }}><i class="fa fa-archive"></i></button>
                                 </form>
                             </td>
                         </tr>

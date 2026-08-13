@@ -2,13 +2,12 @@
 
 namespace App;
 
-use Askedio\SoftCascade\Traits\SoftCascadeTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Patient extends Model
 {
-	use SoftDeletes, SoftCascadeTrait;
+	use SoftDeletes;
 
 	protected $dates = [
 		'birthdate',
@@ -22,10 +21,6 @@ class Patient extends Model
 	 * 
 	 * @var Array
 	 */
-	protected $softCascade = [
-		'healthExaminationRecord',
-		'medicalRecords'
-	];
 
 	/**
 	 * Fields that aren't mass assignable.

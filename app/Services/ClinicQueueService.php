@@ -58,6 +58,7 @@ class ClinicQueueService
     {
         return DB::transaction(function () use ($queue, $status, $actorId, $reason) {
             $queue = ClinicQueue::whereKey($queue->id)->lockForUpdate()->firstOrFail();
+            abort_unless(ClinicQueue::whereKey($queue->id)->forActivePatient()->exists(), 422, 'This patient account is archived and is not actionable.');
             $from = $queue->status;
             $allowed = [
                 'waiting'=>['called','serving','cancelled','transferred'],
@@ -152,9 +153,9 @@ class ClinicQueueService
     public function nextCandidate($date = null)
     {
         $date = $date ?: now()->toDateString();
-        $waiting = ClinicQueue::where('queue_date',$date)->where('status','waiting')
+        $waiting = ClinicQueue::forActivePatient()->where('queue_date',$date)->where('status','waiting')
             ->orderByRaw("CASE priority WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 WHEN 'moderate' THEN 3 WHEN 'low' THEN 4 ELSE 5 END")
-            ->orderBy('created_at')->get();
+            ->orderBy('created_at')->orderBy('id')->get();
         if ($waiting->isEmpty()) return null;
         $best = $waiting->first()->priority;
         $eligible = $waiting->where('priority',$best);
@@ -173,7 +174,7 @@ class ClinicQueueService
                 'queue_date'=>$date,'policy'=>'alternating','created_at'=>now(),'updated_at'=>now(),
             ]);
             DB::table('clinic_queue_dispatch_states')->where('queue_date',$date)->lockForUpdate()->first();
-            if (ClinicQueue::where('queue_date',$date)->where('status','called')->lockForUpdate()->exists()) {
+            if (ClinicQueue::forActivePatient()->where('queue_date',$date)->where('status','called')->lockForUpdate()->exists()) {
                 throw ValidationException::withMessages(['queue'=>'A patient is already being called. Start, miss, or cancel that call before calling another patient.']);
             }
             $candidate=$this->nextCandidate($date);

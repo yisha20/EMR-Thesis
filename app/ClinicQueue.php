@@ -16,4 +16,11 @@ class ClinicQueue extends Model
     public function logs() { return $this->hasMany(QueueStatusLog::class); }
     public function nurse() { return $this->belongsTo(User::class, 'assigned_nurse_id'); }
     public function doctor() { return $this->belongsTo(User::class, 'assigned_doctor_id'); }
+    public function scopeForActivePatient($query)
+    {
+        return $query->whereHas('account.user', fn($user) => $user->whereNull('deleted_at')->where('status','Active'))
+            ->whereHas('complaint', function ($complaint) {
+                $complaint->whereNull('patient_id')->orWhereHas('patient', fn($patient) => $patient->whereNull('deleted_at')->where('status','Active'));
+            });
+    }
 }

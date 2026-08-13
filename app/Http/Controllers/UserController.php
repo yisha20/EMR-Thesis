@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use App\Services\ArchiveWorkflowService;
 
 class UserController extends Controller
 {
@@ -375,7 +376,7 @@ class UserController extends Controller
     /**
      * Soft delete (archive) user.
      */
-    public function destroy($id)
+    public function destroy($id, ArchiveWorkflowService $archives)
     {
         $user = User::findOrFail($id);
 
@@ -384,11 +385,9 @@ class UserController extends Controller
             return redirect()->back()->with('error', 'You cannot archive an Administrator account.');
         }
 
-        $user->archived_by = auth()->id();
-        $user->save();
-        $user->delete(); // soft delete
-        ActivityLogger::log('archived user (' . $user->fullName() . ')');
-        return redirect()->back()->with('success', 'User archived successfully.');
+        try { $archives->archiveUser($user->id, auth()->id()); }
+        catch (\DomainException $e) { return redirect()->back()->with('error', $e->getMessage()); }
+        return redirect()->back()->with('success', 'User and linked patient profile archived successfully. Historical clinical records were preserved.');
     }
 
     /**
@@ -402,7 +401,7 @@ class UserController extends Controller
     /**
      * Restore archived user.
      */
-    public function restoreUser($id)
+    public function restoreUser($id, ArchiveWorkflowService $archives)
     {
         $user = User::withTrashed()->find($id);
 
@@ -410,10 +409,7 @@ class UserController extends Controller
             return redirect()->back()->with('error', 'Unable to restore user.');
         }
 
-        $user->restore();
-        $user->archived_by = null;
-        $user->save();
-        ActivityLogger::log('restored user (' . $user->fullName() . ')');
+        $archives->restoreUser($id, auth()->id());
         return redirect()->back()->with('success', 'User restored successfully.');
     }
 }
