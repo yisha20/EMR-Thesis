@@ -80,10 +80,11 @@ class ClinicNotificationService
     public function patientQueueEvent(ClinicQueue $queue, $type, $title, $message, $event = 'once')
     {
         $userId=$this->patientRecipient($queue->account);
+        $actionUrl=$type==='consultation_completed' ? route('student.medical-history') : route('student.dashboard');
         return $this->sendToUser($userId,$type,$title,$message,[
             'queue_id'=>$queue->id,'complaint_id'=>$queue->student_complaint_id,
             'patient_id'=>optional($queue->complaint)->patient_id,'consultation_id'=>$queue->consultation_id,
-            'action_url'=>route('student.dashboard'),
+            'action_url'=>$actionUrl,
             'priority'=>in_array($type, ['patient_next_in_queue','patient_called','patient_recalled'], true)
                 ? 'persistent' : 'routine',
         ],$event);

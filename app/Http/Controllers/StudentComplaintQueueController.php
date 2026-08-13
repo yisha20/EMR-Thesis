@@ -30,9 +30,11 @@ class StudentComplaintQueueController extends Controller
     public function index(Request $request)
     {
         $complaints = StudentComplaint::with(['student.user', 'reviewer'])
-            ->whereIn('status', ['Pending', 'Reviewed', 'Forwarded', 'In Consultation'])
-            ->whereHas('patient', function ($patient) {
-                $patient->whereNull('deleted_at')->where('status', 'Active');
+            ->whereIn('status', ['Pending', 'Reviewed', 'Forwarded', 'In Consultation', 'Counter Resolved', 'Completed'])
+            ->where(function ($query) {
+                $query->whereNull('patient_id')->orWhereHas('patient', function ($patient) {
+                    $patient->whereNull('deleted_at')->where('status', 'Active');
+                });
             })
             ->whereHas('patientAccount.user', function ($user) {
                 $user->whereNull('deleted_at')->where('status', 'Active');
@@ -54,6 +56,10 @@ class StudentComplaintQueueController extends Controller
             ->latest('submitted_at')
             ->paginate(in_array((int)$request->input('per_page'),[15,25,50],true)?(int)$request->per_page:15)
             ->appends($request->query());
+
+        if ($request->expectsJson()) {
+            return response()->json(['active_ids'=>$complaints->pluck('id')->values()]);
+        }
 
         $searchedStudent = null;
         if ($request->filled('student_id')) {
@@ -434,7 +440,14 @@ class StudentComplaintQueueController extends Controller
                 'treatment' => $data['plan'],
                 'prescription' => $this->prescriptionSummary($data['prescription_type'] ?? null, $medications, $data['prescription'] ?? null),
             ]);
-            $complaint->medicalRecord()->update([
+            $record = MedicalRecord::updateOrCreate(['student_complaint_id'=>$complaint->id], [
+                'patient_id'=>$consultation->patient_id,
+                'consultation_id'=>$consultation->id,
+                'record_type'=>'Consultation','source'=>'Doctor Consultation',
+                'performed_service'=>$consultation->service_needed ?: 'Medical Consultation',
+                'date_of_consultation'=>$completedAt->toDateString(),'time_of_consultation'=>$completedAt->format('H:i:s'),
+                'chief_complaint'=>$complaint->chief_complaint,'symptoms_description'=>$complaint->symptoms_description,
+                'urgency_level'=>ucfirst($complaint->triage_priority ?: 'unassigned'),
                 'consultation_status' => 'Completed',
                 'outcome' => 'Completed',
                 'diagnosis' => $data['assessment'],
@@ -445,6 +458,7 @@ class StudentComplaintQueueController extends Controller
                 'attending_staff_id' => $request->user()->id,
                 'attending_physician' => $request->user()->fullName(),
             ]);
+            if ((int)$complaint->medical_record_id !== (int)$record->id) $complaint->update(['medical_record_id'=>$record->id]);
             $this->logStatus($complaint, $request, 'In Consultation', 'Completed', $data['doctor_notes'] ?? 'Doctor completed consultation.');
             $activeQueue = ClinicQueue::where('student_complaint_id', $complaint->id)->where('queue_type', 'consultation')
                 ->whereIn('status', ['waiting','called','serving'])->lockForUpdate()->first();
@@ -462,7 +476,7 @@ class StudentComplaintQueueController extends Controller
             app(ClinicNotificationService::class)->sendToRoles(['Nurse','Staff'],'consultation_completed',
                 'Consultation Completed','Consultation queue service has been completed. You may now call the next student.',
                 ['complaint_id'=>$complaint->id,'consultation_id'=>$consultation->id,
-                    'patient_id'=>$consultation->patient_id,'action_url'=>route('dashboard')]);
+                    'patient_id'=>$consultation->patient_id,'action_url'=>route('student-complaints.show',$complaint)]);
 
             if (empty($data['prescription_type'])) {
                 return null;

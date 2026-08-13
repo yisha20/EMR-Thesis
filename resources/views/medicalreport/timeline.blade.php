@@ -2,7 +2,7 @@
     @forelse ($records as $record)
         @php
             $type = $record->record_type ?: ($record->counterService ? 'Counter Remedy' : 'Consultation');
-            $isCounter = $type === 'Counter Remedy';
+            $isCounter = in_array($type, ['Counter Remedy','Counter Service'], true) || (bool) $record->counterService;
             $isPrescription = $type === 'Prescription' || $record->prescription;
             $action = $isPrescription
                 ? optional($record->prescription)->summary

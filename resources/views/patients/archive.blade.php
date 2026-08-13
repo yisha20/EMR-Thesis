@@ -60,9 +60,9 @@
                   <form action="{{ route('patients.delete', $patient->id) }}" class="table-action-group" onsubmit="return false;" method="post">
     @csrf
     @method('DELETE')
-    <a href="{{ route('patients.restore', $patient->id) }}" class="table-action-button" data-toggle="tooltip" data-placement="top" title="Restore patient" aria-label="Restore patient" data-confirm="Restore {{ $patient->first_name }} {{ $patient->last_name }}?" data-confirm-title="Restore patient">
+    @if(optional(auth()->user()->role)->name==='Administrator')<a href="{{ route('patients.restore', $patient->id) }}" class="table-action-button" data-toggle="tooltip" data-placement="top" title="Restore patient" aria-label="Restore patient" data-confirm="Restore {{ $patient->first_name }} {{ $patient->last_name }}?" data-confirm-title="Restore patient">
         <i class="fa fa-refresh" aria-hidden="true"></i>
-    </a>
+    </a>@else<span class="badge badge-secondary">ARCHIVED · Read only</span>@endif
 
     <!-- Disabled Delete Button -->
     <button type="button" class="btn table-action-button" disabled title="Delete disabled">

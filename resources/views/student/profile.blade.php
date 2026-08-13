@@ -15,9 +15,9 @@
         ['label' => 'Gender', 'value' => $student->gender],
         ['label' => 'Age', 'value' => $student->age],
         ['label' => 'Birth Date', 'value' => $student->birth_date ? $student->birth_date->format('F j, Y') : null],
-        ['label' => 'Civil Status', 'value' => $student->civil_status],
-        ['label' => 'Home Address', 'value' => $student->home_address],
-        ['label' => 'Present Address', 'value' => $student->present_address],
+        ['label' => 'Civil Status', 'value' => $student->civil_status ?: $student->user->civil_status],
+        ['label' => 'Home Address', 'value' => $student->home_address ?: $student->user->home_address],
+        ['label' => 'Present Address', 'value' => $student->present_address ?: $student->user->present_address],
     ];
 @endphp
 

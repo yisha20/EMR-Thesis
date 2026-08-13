@@ -11898,6 +11898,7 @@ body.student-registration-page {
 
 .student-register-grid .form-group {
   margin-bottom: 0 !important;
+  min-width: 0;
 }
 
 .student-register-grid label {
@@ -11908,6 +11909,9 @@ body.student-registration-page {
 }
 
 .student-register-grid .form-control {
+  box-sizing: border-box;
+  max-width: 100%;
+  width: 100%;
   height: 40px !important;
   min-height: 40px !important;
   padding: 8px 12px !important;
@@ -14103,6 +14107,15 @@ html, body { overflow-x: hidden; overflow-y: auto; }
 .registration-actions .btn { min-height: 44px; min-width: 110px; }
 .verification-consent { align-items: flex-start; display: flex; gap: 9px; line-height: 1.45; }
 .verification-consent input { height: 18px; margin-top: 2px; width: 18px; }
+.address-match-field .address-match-option { align-items:center; color:var(--emr-muted); display:flex; font-size:.82rem; font-weight:500; gap:.45rem; margin:.45rem 0 0; text-transform:none; }
+.address-match-option input { flex:0 0 auto; height:16px; margin:0; width:16px; }
+.intervention-entry-list { display:grid; gap:1rem; margin-top:1rem; }
+.nursing-intervention-row { align-items:end; background:#f7fbfe; border:1px solid #cfe3f1; border-radius:12px; padding:1rem; }
+.clinical-record-table td,.clinical-record-table th { overflow-wrap:anywhere; vertical-align:middle; }
+.clinical-record-section .assessment-summary-list dd { background:#f7fbfe; border-radius:8px; min-height:38px; padding:.55rem .7rem; }
+.complaint-queue-table { table-layout:fixed !important; }
+.complaint-queue-table th:nth-child(1),.complaint-queue-table td:nth-child(1){width:9%}.complaint-queue-table th:nth-child(2),.complaint-queue-table td:nth-child(2){width:17%}.complaint-queue-table th:nth-child(3),.complaint-queue-table td:nth-child(3){width:23%}.complaint-queue-table th:nth-child(4),.complaint-queue-table td:nth-child(4){width:11%}.complaint-queue-table th:nth-child(5),.complaint-queue-table td:nth-child(5){width:15%}.complaint-queue-table th:nth-child(6),.complaint-queue-table td:nth-child(6){width:12%}.complaint-queue-table th:last-child,.complaint-queue-table td:last-child{width:72px}
+.complaint-queue-table td { white-space:normal; }
 .password-guidance,
 .portal-help-note { color: #627f91; font-size: 12px; line-height: 1.5; }
 .portal-help-note { border-top: 1px solid #d9e8f0; margin: 22px 0 0; padding-top: 16px; text-align: center; }

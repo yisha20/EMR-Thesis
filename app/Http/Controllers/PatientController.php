@@ -171,6 +171,7 @@ class PatientController extends Controller
 
         $request->validate([
             'avatar' => 'nullable|image|max:2048|mimes:jpg,jpeg,png',
+            'email' => 'nullable|email|max:255',
             'college_department' => ['required', Rule::in(array_keys(config('clinic.colleges')))],
         ]);
 
@@ -554,6 +555,18 @@ class PatientController extends Controller
         
         $patient = Patient::find($id);
         $patient->update($data);
+        if ($patient->patientAccount && $patient->patientAccount->user) {
+            $patient->patientAccount->user->update(array_filter([
+                'email'=>$patient->email,'civil_status'=>$patient->civil_status,
+                'home_address'=>$patient->home_address,'present_address'=>$patient->present_address,
+            ], function ($value) { return $value !== null && $value !== ''; }));
+            if ($patient->patientAccount->user->student) {
+                $patient->patientAccount->user->student->update(array_filter([
+                    'email'=>$patient->email,'civil_status'=>$patient->civil_status,
+                    'home_address'=>$patient->home_address,'present_address'=>$patient->present_address,
+                ], function ($value) { return $value !== null && $value !== ''; }));
+            }
+        }
 
         ActivityLogger::log(auth()->user()->name . ' updated a patient record (' . $patient->first_name . ' ' . $patient->last_name . ')');
         

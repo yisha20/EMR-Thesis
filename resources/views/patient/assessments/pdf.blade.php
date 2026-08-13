@@ -33,13 +33,27 @@ th { background:#f4f4f4; font-size:8.5pt; }
 @php
     $p=$assessment->personal_information ?: [];
     $physical=$assessment->physical_examination ?: [];
+    $hasPhysicalExamination=!empty($physical);
     $vitals=$assessment->vital_signs ?: [];
     $clinical=$assessment->clinical_assessment ?: [];
+    // Keep the printable document on the same canonical field names used by
+    // the nurse/doctor editor and the on-screen clinical record.
+    $clinical['fitness_status']=$clinical['fitness']??($clinical['fitness_status']??null);
+    $clinical['assessment']=collect([$clinical['fitness_remarks']??null,$clinical['result']??($clinical['assessment']??null)])->filter()->implode("\n");
+    $clinical['examiner_name']=$clinical['examiner']??($clinical['examiner_name']??null);
+    $clinical['examination_date']=!empty($clinical['date'])
+        ? \Carbon\Carbon::parse($clinical['date'].' '.($clinical['time']??'00:00'))->format('d M Y, g:i A')
+        : ($clinical['examination_date']??null);
     $selectedMedical=$assessment->medicalHistories->keyBy('condition');
     $medicalConditions=\App\Http\Controllers\HealthAssessmentController::MEDICAL_CONDITIONS;
     $selectedFamily=$assessment->familyHistories->keyBy('condition');
     $familyConditions=\App\Http\Controllers\HealthAssessmentController::FAMILY_CONDITIONS;
     $systems=['Skin','Head, neck, scalp','Eyes','Ears/nose/throat','Nose/sinuses','Mouth/throat','Neck/lymph/thyroid','Chest/breast/axilla','Lungs','Heart','Abdomen','Back/flank','Anus/rectum','Genitourinary system','Inguinals/genitals','Reflexes','Extremities','Neurologic','Endocrine','Other'];
+    $physicalAliases=['Skin'=>'skin','Head, neck, scalp'=>'head','Eyes'=>'eyes','Ears/nose/throat'=>'ears','Nose/sinuses'=>'nose','Mouth/throat'=>'mouth','Neck/lymph/thyroid'=>'neck','Chest/breast/axilla'=>'chest','Lungs'=>'lungs','Heart'=>'heart','Abdomen'=>'abdomen','Back/flank'=>'back','Genitourinary system'=>'genitourinary_system','Extremities'=>'extremities','Neurologic'=>'neurologic','Endocrine'=>'endocrine','Other'=>'other'];
+    foreach($physicalAliases as $printLabel=>$storedKey){$physical[$printLabel]=$physical[$storedKey]??($physical[$printLabel]??[]);}
+    $vitals['pulse_rate']=$vitals['pulse']??($vitals['pulse_rate']??null);
+    $vitals['blood_pressure_systolic']=$vitals['blood_pressure']??($vitals['blood_pressure_systolic']??null);
+    $vitals['blood_pressure_diastolic']=array_key_exists('blood_pressure',$vitals)?null:($vitals['blood_pressure_diastolic']??null);
     $avatar=optional($assessment->account->user)->avatar;
     $avatarPath=$avatar ? parse_url($avatar,PHP_URL_PATH) : null;
     $photoPath=$avatarPath && strpos($avatarPath,'/storage/')===0 ? public_path(ltrim($avatarPath,'/')) : null;
@@ -79,7 +93,7 @@ th { background:#f4f4f4; font-size:8.5pt; }
 <div class="section-title">E. Social History and Current Medications</div>
 <table>
 <tr><td><span class="label">Do you smoke?</span>{{['Never'=>'No','Current smoker'=>'Yes','Former smoker'=>'Former smoker'][data_get($assessment,'social_history.smoking_status')] ?? 'Not reported'}}</td><td><span class="label">If yes, packs per day</span>{{data_get($assessment,'social_history.smoking_packs') ?: 'Not applicable'}}</td></tr>
-<tr><td><span class="label">Do you drink alcohol?</span>{{data_get($assessment,'social_history.drinks_alcohol','Not reported')}}@if(data_get($assessment,'social_history.alcohol_type')) — {{data_get($assessment,'social_history.alcohol_type')}}@endif</td><td><span class="label">How frequent?</span>{{data_get($assessment,'social_history.alcohol_frequency') ?: 'Not applicable'}}</td></tr>
+<tr><td><span class="label">Do you drink alcohol?</span>{{data_get($assessment,'social_history.drinks_alcohol','Not reported')}}</td><td><span class="label">How frequent?</span>{{data_get($assessment,'social_history.alcohol_frequency') ?: 'Not applicable'}}</td></tr>
 <tr><td><span class="label">Do you take medications at present?</span>{{data_get($assessment,'social_history.takes_medications') ?: ($assessment->medications->isNotEmpty() ? 'Yes' : 'No')}}</td><td><span class="label">Current medications</span>{{$assessment->medications->pluck('medication')->implode(', ') ?: 'None reported'}}</td></tr>
 </table>
 
@@ -88,7 +102,7 @@ th { background:#f4f4f4; font-size:8.5pt; }
 
 <div class="page-break"></div>
 <div class="section-title">G. Physical Examination - Clinic Staff Only</div>
-@if(empty($physical))<div class="staff-note">For clinic staff completion</div>@endif
+@if(!$hasPhysicalExamination)<div class="staff-note">For clinic staff completion</div>@endif
 <table><thead><tr><th>Body / System</th><th class="center">Normal</th><th class="center">Abnormal</th><th class="center">Not Examined</th><th>Remarks</th></tr></thead><tbody>
 @foreach($systems as $system)@php($exam=$physical[$system]??$physical[\Illuminate\Support\Str::slug($system,'_')]??[])<tr><td>{{$system}}</td>@foreach(['normal','abnormal','not_examined'] as $state)<td class="center"><span class="checkbox">{{data_get($exam,'status')===$state?'✓':''}}</span></td>@endforeach<td>{{$exam['remarks']??''}}</td></tr>@endforeach
 </tbody></table>
@@ -98,12 +112,12 @@ th { background:#f4f4f4; font-size:8.5pt; }
 <table><thead><tr><th>Temperature</th><th>Pulse</th><th>Respiratory Rate</th><th>Blood Pressure</th><th>Weight</th><th>Height</th><th>BMI</th></tr></thead><tr><td>{{$vitals['temperature']??'--'}} °C</td><td>{{$vitals['pulse_rate']??'--'}} bpm</td><td>{{$vitals['respiratory_rate']??'--'}} /min</td><td>{{($vitals['blood_pressure_systolic']??'--').'/'.($vitals['blood_pressure_diastolic']??'--')}} mmHg</td><td>{{$vitals['weight']??'--'}} kg</td><td>{{$vitals['height']??'--'}} cm</td><td>{{$vitals['bmi']??'--'}}</td></tr></table>
 
 <div class="section-title">I. Nursing Interventions</div>
-<table><thead><tr><th>Intervention</th><th>Date</th><th>Time</th><th>Performed By</th><th>Notes</th></tr></thead><tbody>@forelse($assessment->nursingInterventions as $item)<tr><td>{{$item->intervention}}</td><td>{{optional($item->intervention_date)->format('d M Y')}}</td><td>{{$item->intervention_time}}</td><td>{{optional(\App\User::find($item->performed_by))->name}}</td><td>{{$item->notes}}</td></tr>@empty<tr><td colspan="5" class="staff-note">For clinic staff completion</td></tr>@endforelse</tbody></table>
+<table><thead><tr><th>Intervention</th><th>Date</th><th>Time</th><th>Performed By</th><th>Notes</th></tr></thead><tbody>@forelse($assessment->nursingInterventions as $item)<tr><td>{{$item->intervention}}</td><td>{{optional($item->intervention_date)->format('M j, Y')}}</td><td>{{$item->intervention_time ? \Carbon\Carbon::parse($item->intervention_time)->format('g:i A') : 'Not provided'}}</td><td>{{optional(\App\User::find($item->performed_by))->fullName() ?: 'Not provided'}}</td><td>{{$item->notes ?: 'None'}}</td></tr>@empty<tr><td colspan="5" class="staff-note">No interventions recorded.</td></tr>@endforelse</tbody></table>
 
 <div class="section-title">J. Assessment and Recommendations - Physician Only</div>
 @if(empty($clinical))<div class="staff-note">For authorized physician completion</div>@endif
 <table><tr><td><span class="checkbox">{{data_get($clinical,'fitness_status')==='physically_fit'?'✓':''}}</span>Physically Fit</td><td><span class="checkbox">{{data_get($clinical,'fitness_status')==='not_physically_fit'?'✓':''}}</span>Not Physically Fit</td><td><span class="checkbox">{{data_get($clinical,'fitness_status')==='fit_with_restrictions'?'✓':''}}</span>Fit with Restrictions</td><td><span class="checkbox">{{data_get($clinical,'fitness_status')==='further_evaluation'?'✓':''}}</span>Further Evaluation Required</td></tr>
-<tr><td colspan="4"><span class="label">Assessment</span><div class="remarks">{{$clinical['assessment']??''}}</div></td></tr><tr><td colspan="4"><span class="label">Recommendations</span><div class="remarks">{{$clinical['recommendations']??''}}</div></td></tr>
+<tr><td colspan="4"><span class="label">Fitness remarks</span><div class="remarks">{{$clinical['fitness_remarks']??'Not provided'}}</div></td></tr><tr><td colspan="4"><span class="label">Assessment</span><div class="remarks">{{$clinical['result']??($clinical['assessment']??'Not provided')}}</div></td></tr><tr><td colspan="4"><span class="label">Recommendations</span><div class="remarks">{{$clinical['recommendations']??'Not provided'}}</div></td></tr>
 <tr><td colspan="2"><span class="label">Examiner / Physician</span>{{$clinical['examiner_name']??''}}<div class="signature-space"></div><span class="label">Signature</span></td><td><span class="label">License number</span>{{$clinical['license_number']??''}}</td><td><span class="label">Date of examination</span>{{$clinical['examination_date']??''}}</td></tr></table>
 </body>
 </html>

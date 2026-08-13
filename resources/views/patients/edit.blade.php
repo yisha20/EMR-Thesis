@@ -88,6 +88,14 @@
                                         <input id="present_address" autocomplete="off" name="present_address" type="text" class="form-control"  placeholder="Present Address *" value="{{ $patient->present_address }}" />
                                     </div>
                                     <div class="form-group">
+                                        <label><input type="checkbox" id="same_address"> Present address is the same as home address</label>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="email">Email Address:</label>
+                                        <input id="email" autocomplete="email" name="email" type="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $patient->email ?: optional(optional($patient->patientAccount)->user)->email) }}" />
+                                        @error('email')<span class="invalid-feedback"><strong>{{ $message }}</strong></span>@enderror
+                                    </div>
+                                    <div class="form-group">
                                         <label class="mt-3">Gender:</label>
                                         <div class="form-check patient-gender-options">
                                             <div class="custom-control custom-radio custom-control-inline">
@@ -773,3 +781,6 @@
     })();
     </script>
 @stop
+@push('scripts')
+<script>(function(){var home=document.getElementById('home_address'),present=document.getElementById('present_address'),same=document.getElementById('same_address');if(!home||!present||!same)return;function sync(){if(same.checked){present.value=home.value;present.readOnly=true;}else present.readOnly=false;}same.addEventListener('change',sync);home.addEventListener('input',sync);same.checked=home.value.trim()!==''&&home.value.trim()===present.value.trim();sync();})();</script>
+@endpush

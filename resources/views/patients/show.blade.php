@@ -24,13 +24,13 @@
             $patientDetails = [
                 ['label' => 'Home Address', 'value' => $patient->home_address],
                 ['label' => 'Present Address', 'value' => $patient->present_address],
-                ['label' => 'Civil Status', 'value' => $patient->civil_status],
+                ['label' => 'Civil Status', 'value' => $patient->civil_status ?: optional(optional($patient->patientAccount)->user)->civil_status],
                 ['label' => 'Gender', 'value' => $patient->gender],
                 ['label' => 'Age', 'value' => $patient->age],
                 ['label' => 'Birth Date', 'value' => $patient->birthdate ? $patient->birthdate->format('F j, Y') : null],
                 ['label' => 'College / Department', 'value' => \App\Support\College::display($patient->college_department)],
                 ['label' => 'Phone Number', 'value' => $patient->phone_number],
-                ['label' => 'Email Address', 'value' => $patient->email],
+                ['label' => 'Email Address', 'value' => $patient->email ?: optional(optional($patient->patientAccount)->user)->email],
             ];
         @endphp
 

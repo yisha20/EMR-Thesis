@@ -101,6 +101,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/medical-certificates/{medicalCertificate}', 'MedicalCertificateController@update')->middleware('role:Doctor')->name('medical-certificates.update');
     Route::post('/medical-certificates/{medicalCertificate}/issue', 'MedicalCertificateController@issue')->middleware('role:Doctor')->name('medical-certificates.issue');
     Route::get('/health-assessments/{assessment}', 'HealthAssessmentController@show')->name('patient.assessment.staff');
+    Route::get('/health-assessments/{assessment}/clinical-edit', 'HealthAssessmentController@clinicalEdit')->middleware('role:Nurse,Doctor')->name('health-assessments.clinical-edit');
+    Route::put('/health-assessments/{assessment}/clinical', 'HealthAssessmentController@clinicalUpdate')->middleware('role:Nurse,Doctor')->name('health-assessments.clinical-update');
     Route::post('/student-complaints/{complaint}/queue', 'ClinicQueueController@store')->middleware('role:Administrator,Nurse,Staff')->name('clinic-queues.store');
     Route::patch('/clinic-queues/{queue}', 'ClinicQueueController@update')->middleware('role:Administrator,Nurse,Staff')->name('clinic-queues.update');
     Route::post('/clinic-queues/call-next', 'ClinicQueueController@callNext')->middleware('role:Administrator,Nurse,Staff')->name('clinic-queues.call-next');
@@ -164,11 +166,11 @@ Route::middleware('auth')->group(function () {
     
     Route::resource('patients', 'PatientController')->except(['destroy']);
     Route::delete('patients/{patient}', 'PatientController@destroy')->middleware('role:Administrator')->name('patients.destroy');
-    Route::get('patients/archive/index', 'PatientController@archive')->middleware('role:Administrator')->name('patients.archive');
+    Route::get('patients/archive/index', 'PatientController@archive')->middleware('role:Administrator,Nurse')->name('patients.archive');
     Route::delete('patients/force-delete/{id}', 'PatientController@deletePatient')->middleware('role:Administrator')->name('patients.delete');
     Route::get('patients/restore/{id}', 'PatientController@restorePatient')->middleware('role:Administrator')->name('patients.restore');
     Route::post('patients/search', 'PatientController@search')->name('patients.search');
-    Route::post('patients/archive/search', 'PatientController@archive_search')->middleware('role:Administrator')->name('patients.archive_search');
+    Route::post('patients/archive/search', 'PatientController@archive_search')->middleware('role:Administrator,Nurse')->name('patients.archive_search');
     
     Route::middleware('role:Administrator,Nurse')->group(function () {
         Route::get('services/create', 'ServiceController@create')->name('services.create');

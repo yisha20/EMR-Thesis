@@ -9,6 +9,8 @@
     $selectedFamily = optional($assessment)->familyHistories ? $assessment->familyHistories->pluck('condition')->all() : [];
     $otherFamilyHistory = optional($assessment)->familyHistories ? optional($assessment->familyHistories->firstWhere('condition', 'Other hereditary disease'))->details : null;
     $hasMedications = optional($assessment)->medications && optional($assessment)->medications->isNotEmpty();
+    $registeredBirthDate = optional($account->user)->birthdate ?: optional(optional($account->user)->student)->birth_date ?: ($personal['birth_date'] ?? null);
+    $registeredBirthDate = $registeredBirthDate ? \Carbon\Carbon::parse($registeredBirthDate)->format('Y-m-d') : '';
 @endphp
 <div class="assessment-page">
     <div class="assessment-heading">
@@ -44,7 +46,7 @@
                 <label>Home address<input name="home_address" class="form-control" required value="{{ old('home_address', $personal['home_address'] ?? optional($account->user)->home_address) }}"></label>
                 <label>Present address<input name="present_address" class="form-control" required value="{{ old('present_address', $personal['present_address'] ?? optional($account->user)->present_address) }}"></label>
                 <label>Sex<select name="sex" class="form-control" required><option value="">Select</option>@foreach(['Female','Male','Other','Prefer not to say'] as $v)<option {{ old('sex',$personal['sex'] ?? optional($account->user)->gender)===$v?'selected':'' }}>{{ $v }}</option>@endforeach</select></label>
-                <label>Birth date<input type="date" name="birth_date" class="form-control" required value="{{ old('birth_date', $personal['birth_date'] ?? optional(optional($account->user)->birthdate)->format('Y-m-d')) }}"></label>
+                <label>Birth date<input type="date" class="form-control" readonly value="{{ $registeredBirthDate }}"><small>From your registration record</small></label>
                 <label>Civil status<input name="civil_status" class="form-control" required value="{{ old('civil_status', $personal['civil_status'] ?? optional($account->user)->civil_status) }}"></label>
                 <label>Mobile number<input name="mobile_number" class="form-control" required value="{{ old('mobile_number', $personal['mobile_number'] ?? optional($account->user)->phone_number) }}"></label>
                 <label>Email<input type="email" name="email" class="form-control" required value="{{ old('email', $personal['email'] ?? optional($account->user)->email) }}"></label>
@@ -78,7 +80,6 @@
                 <label>Do you smoke?<select name="smoking_status" class="form-control" required><option value="Never" {{ old('smoking_status',$social['smoking_status'] ?? 'Never')==='Never'?'selected':'' }}>No</option><option value="Current smoker" {{ old('smoking_status',$social['smoking_status'] ?? 'Never')==='Current smoker'?'selected':'' }}>Yes</option><option value="Former smoker" {{ old('smoking_status',$social['smoking_status'] ?? 'Never')==='Former smoker'?'selected':'' }}>Former smoker</option></select></label>
                 <label>If yes, how many packs per day?<input type="number" name="smoking_packs" class="form-control" min="0" max="100" step="0.1" inputmode="decimal" value="{{ old('smoking_packs',$social['smoking_packs'] ?? '') }}" placeholder="Not applicable"></label>
                 <label>Do you drink alcohol?<select name="drinks_alcohol" class="form-control" required>@foreach(['No','Yes'] as $v)<option {{ old('drinks_alcohol',$social['drinks_alcohol'] ?? 'No')===$v?'selected':'' }}>{{ $v }}</option>@endforeach</select></label>
-                <label>Alcohol type<input name="alcohol_type" class="form-control" value="{{ old('alcohol_type',$social['alcohol_type'] ?? '') }}"></label>
                 <label>How frequent?<select name="alcohol_frequency" class="form-control"><option value="">Not applicable</option>@foreach(['Occasional','Seldom'] as $v)<option {{ old('alcohol_frequency',$social['alcohol_frequency'] ?? '')===$v?'selected':'' }}>{{ $v }}</option>@endforeach</select></label>
                 <label>Do you take medications at present?<select name="takes_medications" class="form-control" required data-takes-medications><option value="No" {{ old('takes_medications',$social['takes_medications'] ?? ($hasMedications ? 'Yes' : 'No'))==='No'?'selected':'' }}>No</option><option value="Yes" {{ old('takes_medications',$social['takes_medications'] ?? ($hasMedications ? 'Yes' : 'No'))==='Yes'?'selected':'' }}>Yes</option></select></label>
                 </div>
@@ -113,6 +114,7 @@ prev.onclick=function(){show(current-1)};next.onclick=function(){var invalid=ste
 document.querySelector('[data-add-medication]').onclick=function(){var i=document.createElement('input');i.name='medications[]';i.className='form-control medication-row';document.querySelector('[data-medications]').appendChild(i);i.focus();};
 var photo=document.querySelector('#formal_photo'),preview=document.querySelector('[data-formal-photo-preview]');photo.onchange=function(){if(photo.files&&photo.files[0])preview.src=URL.createObjectURL(photo.files[0]);};
 var takes=document.querySelector('[data-takes-medications]'),medications=document.querySelector('[data-current-medications]');function syncMedications(){medications.hidden=takes.value!=='Yes';}takes.onchange=syncMedications;syncMedications();
+var smoking=document.querySelector('[name="smoking_status"]'),packs=document.querySelector('[name="smoking_packs"]');function syncSmoking(){var active=smoking.value==='Current smoker';packs.disabled=!active;if(!active)packs.value='0';packs.closest('label').classList.toggle('is-muted',!active);}smoking.onchange=syncSmoking;syncSmoking();
 @if($errors->any()) var first=document.querySelector(':invalid');if(first){var idx=steps.indexOf(first.closest('[data-step]'));if(idx>=0)show(idx);first.focus();}@endif
 })();</script>
 @endpush

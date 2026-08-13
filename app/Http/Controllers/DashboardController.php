@@ -86,7 +86,7 @@ class DashboardController extends Controller
                 ->orderBy('forwarded_at')
                 ->first();
         }
-        $queueEntries=collect(); $nextQueue=null; $queuePolicy='alternating';
+        $queueEntries=collect(); $nextQueue=null; $nextCounterQueue=null; $nextConsultationQueue=null; $queuePolicy='alternating';
         $emergencyEncounters=collect();
         if (in_array($roleName,['Administrator','Nurse','Staff','Doctor'],true)) {
             $emergencyEncounters=EmergencyEncounter::with(['patient','doctor'])->whereIn('status',['active','waiting'])
@@ -107,6 +107,10 @@ class DashboardController extends Controller
             $nextQueue=$roleName === 'Doctor'
                 ? $queueEntries->where('status', 'waiting')->first()
                 : app(ClinicQueueService::class)->nextCandidate($today->toDateString());
+            if ($roleName !== 'Doctor') {
+                $nextCounterQueue=app(ClinicQueueService::class)->nextCandidate($today->toDateString(),'counter');
+                $nextConsultationQueue=app(ClinicQueueService::class)->nextCandidate($today->toDateString(),'consultation');
+            }
             $queuePolicy=DB::table('clinic_queue_dispatch_states')->where('queue_date',$today)->value('policy') ?: 'alternating';
         }
 
@@ -116,14 +120,16 @@ class DashboardController extends Controller
             'analytics',
             'recentActivityLogs',
             'recentConsultations',
-            'nextConsultation','queueEntries','nextQueue','queuePolicy','emergencyEncounters'
+            'nextConsultation','queueEntries','nextQueue','nextCounterQueue','nextConsultationQueue','queuePolicy','emergencyEncounters'
         ));
     }
 
     private function activeComplaints()
     {
         return StudentComplaint::query()
-            ->whereHas('patient', fn($q) => $q->whereNull('deleted_at')->where('status','Active'))
+            ->where(function ($query) {
+                $query->whereNull('patient_id')->orWhereHas('patient', fn($q) => $q->whereNull('deleted_at')->where('status','Active'));
+            })
             ->whereHas('patientAccount.user', fn($q) => $q->whereNull('deleted_at')->where('status','Active'));
     }
 

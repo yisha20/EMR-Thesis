@@ -108,7 +108,7 @@
                     <div class="student-register-grid">
                         @include('student.auth.partials.field', ['name' => 'contact_number', 'label' => 'Contact Number', 'required' => !$isDependent])
                         @include('student.auth.partials.field', ['name' => 'home_address', 'label' => 'Home Address', 'required' => true])
-                        @include('student.auth.partials.field', ['name' => 'present_address', 'label' => 'Present Address', 'required' => true])
+                        <div class="form-group address-match-field"><label for="present_address">Present Address <span aria-hidden="true">*</span></label><input id="present_address" name="present_address" class="form-control @error('present_address') is-invalid @enderror" required value="{{old('present_address')}}"><label class="address-match-option"><input type="checkbox" id="same_address" {{ old('same_address') ? 'checked' : '' }}> <em>Same as home address</em></label>@error('present_address')<span class="invalid-feedback">{{$message}}</span>@enderror</div>
                     </div>
                 </section>
 
@@ -188,6 +188,17 @@
     }
     birthDate.addEventListener('change', calculateAge);
     calculateAge();
+    var homeAddress = document.getElementById('home_address');
+    var presentAddress = document.getElementById('present_address');
+    var sameAddress = document.getElementById('same_address');
+    function syncAddress() {
+        if (!sameAddress.checked) { presentAddress.readOnly = false; return; }
+        presentAddress.value = homeAddress.value;
+        presentAddress.readOnly = true;
+    }
+    sameAddress.addEventListener('change', syncAddress);
+    homeAddress.addEventListener('input', syncAddress);
+    syncAddress();
     show(current);
     var firstError = form.querySelector('.is-invalid');
     if (firstError) {

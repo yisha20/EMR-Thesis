@@ -176,7 +176,9 @@ class ClinicQueueController extends Controller
 
     public function callNext(Request $request, ClinicQueueService $service)
     {
-        $queue=$service->callNext($request->user()->id);
+        $data=$request->validate(['queue_type'=>'nullable|in:counter,consultation']);
+        $doctor=optional($request->user()->role)->name==='Doctor'?$request->user()->id:null;
+        $queue=$service->callNext($request->user()->id,$data['queue_type']??null,$doctor);
         return redirect()->back()->with('success',$queue->ticket_number.' is now being called.');
     }
 

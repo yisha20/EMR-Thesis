@@ -68,21 +68,30 @@ class StudentIntakeController extends Controller
     public function medicalHistory(Request $request)
     {
         $student = $request->user()->student()->firstOrFail();
-        $patient = Patient::with([
+        $account = $request->user()->patientAccount;
+        $patientQuery = Patient::with([
             'medicalRecords.counterService.handler',
             'medicalRecords.consultation.doctor',
             'medicalRecords.prescription.doctor',
             'medicalRecords.attendingStaff',
             'emergencyEncounters.doctor','dentalReferrals.nurse','medicalCertificates.doctor',
-        ])->where('id_number', $student->student_id_number)->first();
+        ]);
+        $patient = $account && $account->patient_id
+            ? $patientQuery->whereKey($account->patient_id)->first()
+            : $patientQuery->where('id_number', $student->student_id_number)->first();
 
-        $records = $patient
-            ? $patient->medicalRecords->sortByDesc(function ($record) {
+        $complaintIds = $student->complaints()->pluck('id');
+        $patientIds = collect([$account ? $account->patient_id : null, optional($patient)->id])
+            ->merge($student->complaints()->whereNotNull('patient_id')->pluck('patient_id'))->filter()->unique();
+        $records = \App\MedicalRecord::with(['counterService.handler','consultation.doctor','prescription.doctor','attendingStaff'])
+            ->where(function ($query) use ($patientIds,$complaintIds) {
+                if ($patientIds->isNotEmpty()) $query->whereIn('patient_id',$patientIds);
+                if ($complaintIds->isNotEmpty()) $query->orWhereIn('student_complaint_id',$complaintIds);
+            })->get()->unique('id')->sortByDesc(function ($record) {
                 return $record->date_of_consultation
                     ? $record->date_of_consultation->format('Y-m-d') . ' ' . ($record->time_of_consultation ?: '')
                     : $record->created_at;
-            })
-            : collect();
+            });
 
         return view('student.medical_history', compact('student', 'patient', 'records'));
     }

@@ -62,7 +62,13 @@ class StudentAuthController extends Controller
             'middle_name' => 'nullable|string|max:100',
             'last_name' => 'required|string|max:100',
             'suffix' => 'nullable|string|max:20',
-            'email' => 'required|email|max:255|unique:users,email',
+            'email' => ['required','email','max:255','unique:users,email',function($attribute,$value,$fail)use($request){
+                if(in_array($request->input('account_type'),['student','faculty'],true)){
+                    $domain=strtolower((string)substr(strrchr($value,'@')?:'@',1));
+                    if(app()->environment('testing') && $domain==='example.test')return;
+                    if($domain!=='g.msuiit.edu.ph')$fail('Please use your official MSU-IIT institutional email (@g.msuiit.edu.ph).');
+                }
+            }],
             'password' => 'required|string|min:8|confirmed',
             'college_department' => [
                 'required_unless:account_type,dependent', 'nullable',

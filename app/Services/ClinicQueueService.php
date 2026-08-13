@@ -22,6 +22,9 @@ class ClinicQueueService
                 $complaint->update(['patient_account_id'=>optional($account)->id]);
             }
             abort_unless($complaint->patient_account_id, 422, 'The complaint is not linked to a patient portal account.');
+            if($complaint->patient_id){$duplicatePatient=ClinicQueue::where('patient_account_id',$complaint->patient_account_id)->where('queue_type',$type)
+                ->whereIn('status',['waiting','called','serving'])->lockForUpdate()->first();
+            if($duplicatePatient) throw ValidationException::withMessages(['queue'=>'This patient already has an active entry in the selected service lane.']);}
             $date = now()->toDateString();
             DB::table('clinic_queue_sequences')->insertOrIgnore([
                 'queue_date'=>$date, 'queue_type'=>$type, 'last_sequence'=>0,
@@ -150,10 +153,13 @@ class ClinicQueueService
         });
     }
 
-    public function nextCandidate($date = null)
+    public function nextCandidate($date = null, $lane = null, $doctorId = null)
     {
         $date = $date ?: now()->toDateString();
         $waiting = ClinicQueue::forActivePatient()->where('queue_date',$date)->where('status','waiting')
+            ->when($lane,fn($q)=>$q->where('queue_type',$lane))
+            ->when($doctorId,fn($q)=>$q->where('assigned_doctor_id',$doctorId))
+            ->when($lane==='consultation'&&!$doctorId,function($q){$q->whereNotExists(function($busy){$busy->select(DB::raw(1))->from('clinic_queues as active_doctor')->whereColumn('active_doctor.assigned_doctor_id','clinic_queues.assigned_doctor_id')->where('active_doctor.queue_type','consultation')->where('active_doctor.status','serving');});})
             ->orderByRaw("CASE priority WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 WHEN 'moderate' THEN 3 WHEN 'low' THEN 4 ELSE 5 END")
             ->orderBy('created_at')->orderBy('id')->get();
         if ($waiting->isEmpty()) return null;
@@ -166,18 +172,21 @@ class ClinicQueueService
         return $eligible->firstWhere('queue_type',$preferred) ?: $eligible->first();
     }
 
-    public function callNext($actorId)
+    public function callNext($actorId, $lane = null, $doctorId = null)
     {
-        return DB::transaction(function () use ($actorId) {
+        return DB::transaction(function () use ($actorId,$lane,$doctorId) {
             $date=now()->toDateString();
             DB::table('clinic_queue_dispatch_states')->insertOrIgnore([
                 'queue_date'=>$date,'policy'=>'alternating','created_at'=>now(),'updated_at'=>now(),
             ]);
             DB::table('clinic_queue_dispatch_states')->where('queue_date',$date)->lockForUpdate()->first();
-            if (ClinicQueue::forActivePatient()->where('queue_date',$date)->where('status','called')->lockForUpdate()->exists()) {
-                throw ValidationException::withMessages(['queue'=>'A patient is already being called. Start, miss, or cancel that call before calling another patient.']);
+            $activeCall=ClinicQueue::forActivePatient()->where('queue_date',$date)->where('status','called')
+                ->when($lane,fn($q)=>$q->where('queue_type',$lane))
+                ->when($doctorId,fn($q)=>$q->where('assigned_doctor_id',$doctorId));
+            if ($activeCall->lockForUpdate()->exists()) {
+                throw ValidationException::withMessages(['queue'=>'A patient is already being called in this service lane. Start, miss, or cancel that call first.']);
             }
-            $candidate=$this->nextCandidate($date);
+            $candidate=$this->nextCandidate($date,$lane,$doctorId);
             if (! $candidate) throw ValidationException::withMessages(['queue'=>'There is no automatic next patient.']);
             $candidate=$this->transition($candidate,'called',$actorId,'Called from Nurse Dashboard.');
             DB::table('clinic_queue_dispatch_states')->where('queue_date',$date)->update([

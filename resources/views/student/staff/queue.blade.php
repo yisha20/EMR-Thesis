@@ -56,7 +56,7 @@
                 <thead><tr><th>IIT ID</th><th>Student</th><th>Chief Complaint</th><th>Urgency</th><th>Submitted</th><th>Status</th><th class="text-right">Actions</th></tr></thead>
                 <tbody>
                     @forelse ($complaints as $complaint)
-                        <tr>
+                        <tr data-complaint-id="{{ $complaint->id }}">
                             <td>{{ $complaint->student_id_number }}</td>
                             <td><strong>{{ $complaint->student_name }}</strong></td>
                             <td>{{ $complaint->chief_complaint }}</td>
@@ -85,3 +85,6 @@
     </section>
 </div>
 @endsection
+@push('js')
+<script>(function(){if(!window.fetch)return;var ids=[].slice.call(document.querySelectorAll('[data-complaint-id]')).map(function(row){return Number(row.getAttribute('data-complaint-id'));});function refreshCompleted(){fetch(window.location.href,{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}}).then(function(response){return response.ok?response.json():null;}).then(function(data){if(!data)return;var current=(data.active_ids||[]).map(Number);if(JSON.stringify(current)!==JSON.stringify(ids))window.location.reload();}).catch(function(){});}window.setInterval(refreshCompleted,10000);document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshCompleted();});})();</script>
+@endpush

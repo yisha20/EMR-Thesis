@@ -29,7 +29,7 @@
         </article>
         <article><h3>Next Patient</h3>
             @if($nextQueue)<strong class="queue-ticket">{{ $nextQueue->ticket_number }}</strong><span>{{ $patientName($nextQueue) }} · {{ ucfirst($nextQueue->queue_type) }} · {{ ucfirst($nextQueue->priority) }}</span>
-                @if(auth()->user()->role->name!=='Doctor')<form method="POST" action="{{ route('clinic-queues.call-next') }}">@csrf<button class="btn btn-primary">Call Next</button></form>@endif
+                @if(auth()->user()->role->name!=='Doctor')<div class="queue-lane-actions"><form method="POST" action="{{ route('clinic-queues.call-next') }}">@csrf<input type="hidden" name="queue_type" value="{{ $nextQueue->queue_type }}"><button class="btn btn-primary">Call Next {{ ucfirst($nextQueue->queue_type) }} · {{ $nextQueue->ticket_number }}</button></form></div>@endif
             @else<p>{{ $queuePolicy==='manual'?'Manual selection enabled.':'No patient waiting.' }}</p>@endif
         </article>
     </div>
