@@ -79,14 +79,84 @@ class ClinicMonitoringService
         $gd=extension_loaded('gd'); $this->add($checks,'pdf_gd','PDF / GD',$gd?0:1,$gd?'healthy':'warning','medium','pdf',$gd?'PDF image processing is available.':'GD image processing is unavailable.');
         $pdf=class_exists(\Barryvdh\DomPDF\Facade::class) || class_exists(\Dompdf\Dompdf::class); $this->add($checks,'pdf_library','PDF Library',$pdf?0:1,$pdf?'healthy':'critical','high','pdf',$pdf?'PDF generation library is available.':'PDF generation library is unavailable.');
         $this->add($checks,'scheduler','Scheduler',0,app()->environment('local')?'not_configured':'healthy','low','server',app()->environment('local')?'Manual local checks are available.':'Scheduler configuration must be verified by deployment staff.');
-        $backupFiles = collect(Storage::disk('local')->allFiles(config('backup.backup.name', config('app.name', 'EMR'))))
-            ->filter(function ($path) { return strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'zip'; });
-        $newestBackup = $backupFiles->map(function ($path) { return Storage::disk('local')->lastModified($path); })->max();
-        $backupHealthy = $newestBackup && $newestBackup >= now()->subDay()->timestamp;
-        $backupStatus = $backupHealthy ? 'healthy' : ($newestBackup ? 'warning' : 'not_configured');
-        $backupMessage = $backupHealthy ? 'A recent local backup is available and readable.'
-            : ($newestBackup ? 'The newest backup is more than 24 hours old.' : 'No verified backup archive is available.');
-        $this->add($checks,'backup','Backup',$backupHealthy?0:1,$backupStatus,'high','server',$backupMessage);
+        $dbStatusFile = storage_path('app/monitoring/database_backup.status');
+$fullStatusFile = storage_path('app/monitoring/full_backup.status');
+
+$dbBackupHealthy = false;
+$fullBackupHealthy = false;
+
+$dbMessage = 'No database backup status is available.';
+$fullMessage = 'No full-system backup status is available.';
+
+if (is_readable($dbStatusFile)) {
+    $parts = explode('|', trim(file_get_contents($dbStatusFile)));
+
+    if (count($parts) >= 3) {
+        $timestamp = (int) $parts[0];
+        $ageMinutes = floor((time() - $timestamp) / 60);
+
+        $now = now();
+        $minutesNow = ($now->hour * 60) + $now->minute;
+        $duringClinicHours =
+            $now->isWeekday() &&
+            $minutesNow >= 480 &&
+            $minutesNow <= 1020;
+
+        if ($duringClinicHours) {
+            $dbBackupHealthy = $ageMinutes <= 20;
+
+            $dbMessage = $dbBackupHealthy
+                ? 'Database backup is operational. Last successful backup was '.$ageMinutes.' minute(s) ago.'
+                : 'Database backup is overdue. Last successful backup was '.$ageMinutes.' minute(s) ago.';
+        } else {
+            $dbBackupHealthy = $ageMinutes <= 4320;
+
+            $dbMessage = $dbBackupHealthy
+                ? 'Database backup schedule is healthy. Clinic is outside scheduled backup hours.'
+                : 'No recent database backup could be verified.';
+        }
+    }
+}
+
+if (is_readable($fullStatusFile)) {
+    $parts = explode('|', trim(file_get_contents($fullStatusFile)));
+
+    if (count($parts) >= 3) {
+        $timestamp = (int) $parts[0];
+        $ageHours = (time() - $timestamp) / 3600;
+
+        $fullBackupHealthy = $ageHours <= 72;
+
+        $fullMessage = $fullBackupHealthy
+            ? 'Daily full-system backup is available and verified.'
+            : 'The latest full-system backup is older than expected.';
+    }
+}
+
+$backupHealthy = $dbBackupHealthy && $fullBackupHealthy;
+
+if ($backupHealthy) {
+    $backupStatus = 'healthy';
+    $backupMessage = 'Database and full-system backups are operational.';
+} elseif ($dbBackupHealthy || $fullBackupHealthy) {
+    $backupStatus = 'warning';
+    $backupMessage = 'Backup protection is partially operational. '.$dbMessage.' '.$fullMessage;
+} else {
+    $backupStatus = 'critical';
+    $backupMessage = 'Backup protection requires attention. '.$dbMessage.' '.$fullMessage;
+}
+
+$this->add(
+    $checks,
+    'backup',
+    'Backup',
+    $backupHealthy ? 0 : 1,
+    $backupStatus,
+    'high',
+    'server',
+    $backupMessage
+);
+            
         $free=@disk_free_space(storage_path()); $warning=$free!==false && $free < 1073741824; $this->add($checks,'disk_space','Disk Space',$warning?1:0,$warning?'warning':'healthy','medium','storage',$warning?'Less than 1 GB of disk space remains.':'Disk space is available.');
     }
 
