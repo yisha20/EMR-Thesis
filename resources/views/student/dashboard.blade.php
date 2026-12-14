@@ -53,7 +53,7 @@
                 <article class="student-update-card patient-queue-card" id="patientLiveQueueCard" data-queue-url="{{ route('patient.queue.status') }}" data-presence-template="{{ url('/patient/queue/__QUEUE__/presence') }}" data-ack-template="{{ url('/patient/queue/__QUEUE__/acknowledge') }}">
                     <div class="student-update-copy"><strong>Queue Status</strong>@if($activeQueue)<small>Your Queue Number: <b>{{ $activeQueue->ticket_number }}</b></small><b>{{ ucfirst($activeQueue->status) }}</b>@else<small>No active queue number</small>@endif</div>
                     <span class="student-update-icon"><i class="fa fa-users"></i></span>
-                    <div class="patient-presence-controls" data-presence-controls @unless($activeQueue) hidden @endunless>
+                    <div class="patient-presence-controls" data-presence-controls role="group" aria-label="Update queue presence" @unless($activeQueue && in_array($activeQueue->status, ['waiting', 'called'], true)) hidden @endunless>
                         <button type="button" data-presence="waiting_inside">Waiting Inside</button>
                         <button type="button" data-presence="temporarily_away">Wait Outside Temporarily</button>
                         <button type="button" data-presence="returning">I'm Returning</button>
@@ -217,7 +217,18 @@
  function request(url,payload){return fetch(url,{method:'POST',credentials:'same-origin',headers:{'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify(payload||{})}).then(function(r){if(!r.ok)throw new Error('Unable to update queue.');return r.json()})}
  function banner(q){var old=document.getElementById('patientTurnBanner');if(q.status!=='called'||q.acknowledged){if(old)old.remove();return}if(old)return;var node=document.createElement('aside');node.id='patientTurnBanner';node.className='queue-turn-banner persistent';node.setAttribute('role','alert');var text=document.createElement('strong');text.textContent="It's your turn. Please proceed to the clinic.";var ack=document.createElement('button');ack.type='button';ack.className='btn btn-light btn-sm';ack.textContent='Acknowledge';ack.onclick=function(){request(endpoint(card.dataset.ackTemplate,q.id)).then(poll).catch(showError)};var view=document.createElement('a');view.href='#patientLiveQueueCard';view.className='btn btn-outline-light btn-sm';view.textContent='View Queue';node.append(text,ack,view);document.body.appendChild(node)}
  function showError(e){window.alert(e.message||'Unable to update queue.')}
- function render(q){current=q;if(!q){copy.innerHTML='<strong>Queue Status</strong><small>No active queue number</small>';controls.hidden=true;banner({status:null});return}controls.hidden=false;var type=q.type.charAt(0).toUpperCase()+q.type.slice(1),state=q.is_next?"You're next":(q.is_nearly_next?"You're almost next":q.patients_ahead+' patient'+(q.patients_ahead===1?'':'s')+' ahead');copy.innerHTML='<strong>'+type+' Queue</strong><small>Queue Number: <b>'+q.ticket+'</b> · Now Serving: '+(q.now_serving||'—')+'</small><b>'+state+' · '+q.status.replace('_',' ')+'</b><small>Presence: '+q.presence_status.replace(/_/g,' ')+' · Updated '+new Date(q.updated_at).toLocaleTimeString()+'</small>';controls.querySelectorAll('[data-presence]').forEach(function(b){b.classList.toggle('active',b.dataset.presence===q.presence_status)});banner(q)}
+ function render(q){current=q;if(!q){copy.innerHTML='<strong>Queue Status</strong><small>No active queue number</small>';controls.hidden=true;banner({status:null});return}controls.hidden=!['waiting','called'].includes(q.status);
+ var type=q.type.charAt(0).toUpperCase()+q.type.slice(1);
+ var status={waiting:'Waiting',called:'Called',serving:'In service'}[q.status] || q.status;
+ var presence={waiting_inside:'Waiting inside',temporarily_away:'Outside temporarily',returning:'Returning',present:'Present'}[q.presence_status];
+ var updated=new Date(q.updated_at).toLocaleTimeString('en-PH',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit'});
+ copy.innerHTML='<strong>'+type+' Queue</strong><b class="patient-queue-ticket">'+q.ticket+'</b><small>Now serving: '+(q.now_serving||'No patient currently in service')+'</small><b>'+status+(q.is_next?" · You're next in this queue":'')+'</b><small>Presence: '+(presence||'Not recorded')+'</small><small>Updated '+updated+' Philippine time</small>';
+ controls.querySelectorAll('[data-presence]').forEach(function(button){
+   var selected=button.dataset.presence===q.presence_status;
+   button.classList.toggle('active',selected);
+   button.setAttribute('aria-pressed',String(selected));
+ });
+ banner(q)}
  function poll(){if(document.hidden)return;fetch(card.dataset.queueUrl,{cache:'no-store',credentials:'same-origin',headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}}).then(function(r){if(!r.ok)throw new Error();return r.json()}).then(function(d){render(d.queue)}).catch(function(){})}
  controls.addEventListener('click',function(e){var b=e.target.closest('[data-presence]');if(!b||!current)return;b.disabled=true;request(endpoint(card.dataset.presenceTemplate,current.id),{presence_status:b.dataset.presence}).then(poll).catch(showError).then(function(){b.disabled=false})});
  poll();window.setInterval(poll,{{ config('clinic_queue.patient_poll_seconds',20)*1000 }});document.addEventListener('visibilitychange',function(){if(!document.hidden)poll()});

@@ -169,6 +169,54 @@ class PatientPortalExpansionTest extends TestCase
             ->assertDontSee('Issue Queue Ticket')->assertDontSee('Queue Ticket');
     }
 
+    public function test_complaint_review_shows_dental_warning_and_allergy_context_without_inventing_consultation_steps()
+    {
+        [, $student, $account] = $this->patientUser('student', 'review-warning');
+        $assessment = HealthAssessment::create([
+            'patient_account_id' => $account->id,
+            'patient_type' => 'student',
+            'version' => 1,
+            'status' => 'patient_submitted',
+            'submitted_at' => now(),
+        ]);
+        $allergies = str_repeat('Synthetic allergy detail. ', 15);
+        $assessment->medicalHistories()->create(['condition' => 'Allergies', 'notes' => $allergies]);
+        $complaint = StudentComplaint::create([
+            'student_id' => $student->id,
+            'patient_account_id' => $account->id,
+            'student_id_number' => $student->student_id_number,
+            'student_name' => $student->full_name,
+            'chief_complaint' => 'Synthetic complaint',
+            'symptoms_description' => 'Synthetic symptoms',
+            'complaint_category' => 'medical, dental',
+            'urgency_level' => 'High',
+            'triage_priority' => 'high',
+            'status' => 'Reviewed',
+            'submitted_at' => now(),
+            'intake_details' => ['dental_flags' => ['facial_swelling']],
+        ]);
+        $nurse = $this->staffUser('Nurse', 'review-warning-nurse');
+        $url = route('student-complaints.show', $complaint);
+        $this->actingAs($nurse)->get($url)->assertOk()
+            ->assertSee('Potential urgent dental condition.')
+            ->assertSee('This alert is not a diagnosis.')
+            ->assertSee($allergies)
+            ->assertSee(route('patient.assessment.staff', $assessment))
+            ->assertSee(route('health-assessments.pdf', $assessment));
+        $this->get(route('patient.assessment.staff', $assessment))->assertOk();
+        $this->get(route('health-assessments.pdf', $assessment))->assertOk();
+
+        $complaint->update(['complaint_category' => 'General Consultation', 'status' => 'Counter Resolved']);
+        $this->get($url)->assertOk()
+            ->assertSee('Counter Resolved')->assertDontSee('Forwarded to Doctor')
+            ->assertDontSee('In Consultation')->assertDontSee('Potential urgent dental condition.');
+
+        $complaint->update(['patient_account_id' => null, 'complaint_category' => 'dental', 'status' => 'Pending']);
+        $this->get($url)->assertOk()
+            ->assertSee('No digital health assessment is linked')
+            ->assertSee('Potential urgent dental condition.');
+    }
+
     public function test_staff_routing_assigns_daily_counter_and_consultation_numbers_once()
     {
         [$owner,$student,$account]=$this->patientUser('student','route-owner');
@@ -216,12 +264,22 @@ class PatientPortalExpansionTest extends TestCase
         $nurse=$this->staffUser('Nurse','counter-workspace-nurse');
         $patient=Patient::create(['id_number'=>$student->student_id_number,'first_name'=>'Counter','last_name'=>'Patient',
             'type'=>'Student','status'=>'Active','added_by'=>$nurse->id]);
-        $account->update(['patient_id'=>$patient->id]);
+        $account->update(['patient_id'=>$patient->id, 'health_assessment_status'=>'patient_submitted']);
         $complaint=StudentComplaint::create(['student_id'=>$student->id,'patient_account_id'=>$account->id,'patient_id'=>$patient->id,
             'student_id_number'=>$student->student_id_number,'student_name'=>$student->full_name,'chief_complaint'=>'Minor wound',
             'symptoms_description'=>'Small abrasion','urgency_level'=>'Unassigned','triage_priority'=>'low','status'=>'Reviewed','submitted_at'=>now()]);
-        $queue=app(ClinicQueueService::class)->enqueue($complaint,'counter','low',$nurse->id);
+        $this->actingAs($nurse)->post(route('clinic-queues.store', $complaint), [
+            'queue_type' => 'counter', 'priority' => 'low',
+        ])->assertRedirect();
+        $queue = $complaint->queues()->firstOrFail();
+        $this->get(route('student-complaints.show', $complaint))->assertOk()
+            ->assertSee(route('counter-services.show', $queue), false);
+        $this->get(route('counter-services.show', $queue))->assertOk()->assertSee('Start Counter Service');
+        $this->actingAs($owner)->get(route('counter-services.show', $queue))->assertForbidden();
+        $this->getJson(route('patient.queue.status'))->assertOk()
+            ->assertJsonFragment(['ticket' => $queue->ticket_number, 'now_serving' => null]);
         app(ClinicQueueService::class)->transition($queue,'called',$nurse->id);
+        $this->getJson(route('patient.queue.status'))->assertOk()->assertJsonFragment(['is_next' => false, 'now_serving' => null]);
 
         $this->actingAs($nurse)->post(route('counter-services.start',$queue))
             ->assertRedirect(route('counter-services.show',$queue));
@@ -234,6 +292,7 @@ class PatientPortalExpansionTest extends TestCase
             'nursing_intervention'=>'Cleaned and dressed','outcome'=>'Resolved',
         ])->assertRedirect(route('dashboard'));
         $this->assertSame('completed',$queue->fresh()->status);
+        $this->get(route('counter-services.show', $queue))->assertNotFound();
         $this->assertDatabaseHas('medical_records',[
             'student_complaint_id'=>$complaint->id,'record_type'=>'Counter Service','outcome'=>'Resolved',
         ]);
@@ -421,6 +480,82 @@ class PatientPortalExpansionTest extends TestCase
         [$patient] = $this->patientUser('student', 'forced-patient-'.uniqid());
         $patient->update(['must_change_password' => true, 'first_login' => true]);
         $this->actingAs($patient)->get(route('patient.assessment.edit'))->assertOk();
+    }
+
+    public function test_shared_dashboards_render_for_faculty_dependents_and_clinic_staff()
+    {
+        foreach (['faculty', 'dependent'] as $type) {
+            [$user, , $account] = $this->patientUser($type, 'dashboard-'.$type);
+            $account->update(['health_assessment_status' => 'patient_submitted']);
+            $this->actingAs($user)->get(route('student.dashboard'))->assertOk()->assertSee('Health Assessment');
+        }
+
+        $this->actingAs($this->staffUser('Staff', 'dashboard-clinic-staff'))->get(route('dashboard'))
+            ->assertOk()->assertSee('Clinic workspace');
+    }
+
+    public function test_a_mislinked_complaint_does_not_grant_history_or_attachment_access()
+    {
+        [$owner, $student, $account] = $this->patientUser('student', 'attachment-owner');
+        $nurse = $this->staffUser('Nurse', 'attachment-nurse');
+        $doctor = $this->staffUser('Doctor', 'attachment-doctor');
+        $ownerPatient = Patient::create([
+            'id_number' => $student->student_id_number, 'first_name' => 'Portal',
+            'last_name' => 'Owner', 'status' => 'Active', 'added_by' => $nurse->id,
+        ]);
+        $otherPatient = Patient::create([
+            'id_number' => 'attachment-other', 'first_name' => 'Other',
+            'last_name' => 'Patient', 'status' => 'Active', 'added_by' => $nurse->id,
+        ]);
+        $account->update(['patient_id' => $ownerPatient->id, 'health_assessment_status' => 'patient_submitted']);
+        $complaint = StudentComplaint::create([
+            'student_id' => $student->id, 'patient_account_id' => $account->id,
+            'student_id_number' => $student->student_id_number, 'student_name' => $student->full_name,
+            'chief_complaint' => 'Test concern', 'symptoms_description' => '',
+            'urgency_level' => 'Unassigned', 'status' => 'Pending', 'submitted_at' => now(),
+        ]);
+        $this->actingAs($nurse)->patch(route('student-complaints.link-record', $complaint), [
+            'patient_id' => $otherPatient->id,
+        ])->assertStatus(422);
+        $this->actingAs($nurse)->patch(route('student-complaints.link-record', $complaint), [
+            'patient_id' => $ownerPatient->id,
+        ])->assertRedirect();
+
+        $storage = \Illuminate\Support\Facades\Storage::fake('local');
+        $storage->put('clinical-records/test.pdf', 'test file');
+        $record = \App\MedicalRecord::create([
+            'patient_id' => $otherPatient->id, 'student_complaint_id' => $complaint->id,
+            'chief_complaint' => 'Private clinical entry', 'file' => 'clinical-records/test.pdf',
+        ]);
+        $complaint->update(['patient_id' => $otherPatient->id, 'medical_record_id' => $record->id]);
+
+        $this->actingAs($owner)->get(route('student.medical-history'))->assertOk()
+            ->assertDontSee('Private clinical entry');
+        $url = route('medical-records.attachment', $record);
+        $this->actingAs($owner)->get($url)->assertForbidden();
+        $this->actingAs($nurse)->get($url)->assertOk();
+        $this->actingAs($nurse)->get(route('activity.logs'))->assertForbidden();
+        $this->actingAs($doctor)->patch(route('student-complaints.clinical-notes', $complaint), [
+            'diagnosis' => 'Unauthorized notes',
+        ])->assertForbidden();
+        $this->actingAs($doctor)->post(route('medical-records.store'), [
+            'patient_id' => $otherPatient->id, 'date_of_consultation' => now()->toDateString(),
+            'time_of_consultation' => '09:00', 'chief_complaint' => 'Test', 'diagnosis' => 'Test',
+        ])->assertForbidden();
+
+        $record->update(['patient_id' => $ownerPatient->id]);
+        $this->actingAs($owner)->get($url)->assertOk();
+
+        $public = \Illuminate\Support\Facades\Storage::fake('public');
+        $public->put('consultations/legacy-test.pdf', 'legacy content');
+        $record->update(['file' => 'https://old.example.test/storage/consultations/legacy-test.pdf']);
+        $this->actingAs($owner)->get($url)->assertOk();
+        $this->artisan('clinic:privatize-attachments')->assertExitCode(0);
+        $public->assertExists('consultations/legacy-test.pdf');
+        $this->artisan('clinic:privatize-attachments', ['--apply' => true])->assertExitCode(0);
+        $public->assertMissing('consultations/legacy-test.pdf');
+        $storage->assertExists('legacy-clinical/consultations/legacy-test.pdf');
+        $this->actingAs($owner)->get($url)->assertOk();
     }
 
     private function patientUser($type,$key=null)

@@ -57,7 +57,7 @@
                         <div>
                             <span>ATTACHED FILE</span>
                             @if ($medicalRecord->file)
-                                <a href="{{ $medicalRecord->file }}" target="_blank" class="consultation-file-link">File <i class="fa fa-paperclip"></i></a>
+                                <a href="{{ route('medical-records.attachment', $medicalRecord) }}" target="_blank" class="consultation-file-link">File <i class="fa fa-paperclip"></i></a>
                             @else
                                 <strong>No file</strong>
                             @endif

@@ -204,8 +204,8 @@
     var formatter = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' });
     var clockTime = card.querySelector('[data-doctor-calendar-clock-time]');
     var clockDate = card.querySelector('[data-doctor-calendar-clock-date]');
-    var clockTimeFormatter = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
-    var clockDateFormatter = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' });
+    var clockTimeFormatter = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    var clockDateFormatter = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', weekday: 'long', month: 'long', day: 'numeric' });
 
     function dateKey(date) {
         var month = String(date.getMonth() + 1).padStart(2, '0');

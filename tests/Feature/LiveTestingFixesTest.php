@@ -53,7 +53,9 @@ class LiveTestingFixesTest extends TestCase
         ])->assertSessionHas('success');
         $this->actingAs($admin)->delete(route('services.destroy', $service))->assertSessionHas('success');
         $this->assertSoftDeleted('services', ['id' => $service->id]);
-        $this->actingAs($admin)->get(route('services.restore', $service->id))->assertSessionHas('success');
+        $this->actingAs($admin)->get(route('services.restore', $service->id))->assertStatus(405);
+        $this->assertSoftDeleted('services', ['id' => $service->id]);
+        $this->actingAs($admin)->post(route('services.restore', $service->id))->assertSessionHas('success');
         $this->assertDatabaseHas('services', ['id' => $service->id, 'deleted_at' => null]);
     }
 

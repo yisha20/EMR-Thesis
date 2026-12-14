@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'Laravel') }}</title>
+    <script>
+        try {
+            document.documentElement.classList.toggle('dark-mode', localStorage.getItem('emr-theme') === 'dark');
+        } catch (error) {}
+    </script>
     <script src="{{ asset('js/app.js') }}" defer></script>
     
   
@@ -59,9 +64,9 @@
     @include('includes.confirmation-modal')
 
     <script>
-    $("#menu-toggle").click(function(e) {
-        e.preventDefault();
-        $("#wrapper").toggleClass("toggled");
+    document.getElementById('menu-toggle')?.addEventListener('click', function (event) {
+        event.preventDefault();
+        document.getElementById('wrapper')?.classList.toggle('toggled');
     });
         /*Upload  Image*/
         function triggerClick(e) {
@@ -84,6 +89,19 @@
             document.addEventListener('click', function (event) {
                 var trigger = event.target.closest('[data-confirm]');
                 if (!trigger) {
+                    return;
+                }
+
+                if (!window.jQuery || !window.jQuery.fn.modal) {
+                    if (!window.confirm(trigger.getAttribute('data-confirm') || 'Are you sure you want to continue?')) {
+                        event.preventDefault();
+                        return;
+                    }
+                    var fallbackForm = document.getElementById(trigger.getAttribute('data-confirm-form'));
+                    if (fallbackForm) {
+                        event.preventDefault();
+                        fallbackForm.submit();
+                    }
                     return;
                 }
 
@@ -118,6 +136,7 @@
                 });
             }
 
+            if (!window.jQuery || !window.jQuery.fn.tooltip) return;
             $(function () {
                 $('.sidebar-tooltip-trigger').tooltip({
                     boundary: 'viewport',
@@ -304,10 +323,27 @@
             if (!button) return;
             var loading = button.getAttribute('data-submit-loading');
             if (!loading) return;
+            var form = event.target;
+            if (form.dataset.submitting) {
+                event.preventDefault();
+                return;
+            }
+            form.dataset.submitting = 'true';
+            var original = button.innerHTML;
             window.setTimeout(function () {
+                if (event.defaultPrevented) {
+                    delete form.dataset.submitting;
+                    return;
+                }
                 button.disabled = true;
                 button.textContent = loading;
                 button.setAttribute('aria-busy', 'true');
+                window.addEventListener('pageshow', function () {
+                    delete form.dataset.submitting;
+                    button.disabled = false;
+                    button.innerHTML = original;
+                    button.removeAttribute('aria-busy');
+                }, { once: true });
             }, 0);
         });
     </script>

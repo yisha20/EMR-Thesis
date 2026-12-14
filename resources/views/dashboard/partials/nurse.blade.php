@@ -148,9 +148,8 @@
         <div class="dashboard-panel-header">
             <div>
                 <p class="eyebrow">Audit trail</p>
-                <h2>Recent Activity</h2>
+                <h2>My Recent Activity</h2>
             </div>
-            <a href="{{ route('activity.logs') }}">View all</a>
         </div>
 
         @include('dashboard.partials.activity-timeline', ['logs' => $recentActivityLogs])
@@ -168,9 +167,9 @@
     var clockDay = clock.querySelector('[data-nurse-clock-day]');
     var clockDate = clock.querySelector('[data-nurse-clock-date]');
     var clockTime = clock.querySelector('[data-nurse-clock-time]');
-    var clockDayFormatter = new Intl.DateTimeFormat('en', { weekday: 'long' });
-    var clockDateFormatter = new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric' });
-    var clockTimeFormatter = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    var clockDayFormatter = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', weekday: 'long' });
+    var clockDateFormatter = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', month: 'long', day: 'numeric', year: 'numeric' });
+    var clockTimeFormatter = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit', second: '2-digit' });
 
     function renderClock() {
         var now = new Date();

@@ -75,3 +75,11 @@ php artisan view:cache
 - Confirm CSRF protection remains enabled.
 - Review role access after any route changes.
 - Monitor Laravel logs after deployment.
+
+### Clinical attachment rollout
+
+- Deploy the application before moving legacy attachments. New medical record and consultation uploads use private storage. Existing links in the EMR use an authenticated download route during and after the move.
+- Deny direct static requests under /storage/files/, /storage/consultations/, /storage/student-intake/, and /storage/patient-intake/. The Apache rules in public/.htaccess cover those paths when mod_rewrite and overrides are enabled. On Nginx or another static host, apply the equivalent rule before exposing the release. Keep the application document root on public/.
+- Run php artisan clinic:privatize-attachments for a dry run. Review unresolved references, including files hosted elsewhere. Run php artisan clinic:privatize-attachments --apply from one process on the storage host after confirming a backup. Both local disks must allow a filesystem move. Rerun the dry run and verify that no referenced files remain public. Direct HTTP requests should be refused and authorized portal and staff downloads should succeed.
+- Set SESSION_SECURE_COOKIE=true behind HTTPS and BACKUP_ARCHIVE_PASSWORD through the deployment secret store. Verify the scheduler, then restore the database and private storage from an encrypted backup into an isolated staging environment. Confirm a restored clinical document can be opened and record the elapsed recovery time.
+- Run the Composer and npm audits as part of validating the platform upgrade. Build browser assets from the audited lockfile and test prescription and medical certificate PDFs against the supported PHP runtime before switching production.

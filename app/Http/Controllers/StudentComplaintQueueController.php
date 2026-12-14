@@ -81,7 +81,7 @@ class StudentComplaintQueueController extends Controller
             'medicalRecord', 'counterService.handler', 'consultation.forwarder', 'consultation.doctor', 'consultation.prescription.patient', 'consultation.prescription.doctor',
             'patientAccount.latestAssessment.medicalHistories', 'patientAccount.latestAssessment.familyHistories',
             'patientAccount.latestAssessment.medications', 'dependent.sponsor.user',
-            'complaintOptions', 'patientAccount.dependents',
+            'complaintOptions', 'patientAccount.dependents', 'patientAccount.user', 'queues.logs.actor',
         ]);
         $matchingPatients = Patient::where('id_number', $complaint->student_id_number)->get();
 
@@ -107,10 +107,9 @@ class StudentComplaintQueueController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
-        abort_unless($complaint->status === 'Pending', 422, 'Only pending complaints can be reviewed.');
-
         DB::transaction(function () use ($complaint, $data, $request) {
             $complaint = StudentComplaint::whereKey($complaint->id)->lockForUpdate()->firstOrFail();
+            abort_unless($complaint->status === 'Pending', 422, 'Only pending complaints can be reviewed.');
             $fromStatus = $complaint->status;
             $complaint->status = $data['status'];
             $complaint->reviewed_by = $complaint->reviewed_by ?: $request->user()->id;
@@ -377,7 +376,7 @@ class StudentComplaintQueueController extends Controller
             'assessment' => 'required|string|max:10000',
             'plan' => 'required|string|max:10000',
             'prescription' => 'nullable|string|max:5000',
-            'prescription_type' => 'nullable|in:Medication,Laboratory Request,Medical Certificate,Other',
+            'prescription_type' => 'nullable|in:Medication,Laboratory Request,Other',
             'medications' => 'nullable|array|max:20',
             'medications.*.medication' => 'nullable|string|max:255',
             'medications.*.dosage' => 'nullable|string|max:255',
@@ -409,8 +408,8 @@ class StudentComplaintQueueController extends Controller
 
         $attachment = null;
         if ($request->hasFile('attachment') && $request->file('attachment')->isValid()) {
-            $path = Storage::disk('public')->putFile('consultations', new File($request->file('attachment')), 'public');
-            $attachment = Storage::url($path);
+            $attachment = Storage::disk('local')->putFile('clinical-records', new File($request->file('attachment')));
+            abort_unless($attachment, 503, 'The attachment could not be saved.');
         }
 
         $prescription = DB::transaction(function () use ($request, $complaint, $data, $attachment, $medications, $pdfService) {
@@ -777,6 +776,16 @@ class StudentComplaintQueueController extends Controller
             'medical_record_id' => 'nullable|exists:medical_records,id',
         ]);
 
+        $account = $complaint->patientAccount ?: optional(optional($complaint->student)->user)->patientAccount;
+        $patient = Patient::findOrFail($data['patient_id']);
+        $expectedPatientId = $complaint->dependent_id
+            ? optional(optional($complaint->dependent)->patientAccount)->patient_id
+            : optional($account)->patient_id;
+        $legacyMatch = !$account && !$complaint->dependent_id && $complaint->student_id_number
+            && $patient->id_number === $complaint->student_id_number;
+        abort_unless(($expectedPatientId && (int) $expectedPatientId === (int) $patient->id) || $legacyMatch,
+            422, 'Reconcile this complaint with the verified patient profile before linking a record.');
+
         if (!empty($data['medical_record_id'])) {
             $belongsToPatient = MedicalRecord::where('id', $data['medical_record_id'])
                 ->where('patient_id', $data['patient_id'])
@@ -800,18 +809,30 @@ class StudentComplaintQueueController extends Controller
             'prescription' => 'nullable|string|max:5000',
         ]);
 
-        $complaint->update($data);
-        if ($complaint->medicalRecord) {
-            $complaint->medicalRecord->update([
-                'diagnosis' => $data['diagnosis'],
-                'recommendation' => $data['treatment'] ?? null,
-                'medication_taken' => $data['prescription'] ?? null,
-                'attending_physician' => $request->user()->role->name === 'Doctor'
-                    ? $request->user()->fullName()
-                    : $complaint->medicalRecord->attending_physician,
-            ]);
-        }
-        ActivityLogger::log('added diagnosis/treatment (' . $complaint->student_name . ')');
+        DB::transaction(function () use ($request, $complaint, $data) {
+            $consultation = $complaint->consultation()->lockForUpdate()->first();
+            $complaint = StudentComplaint::whereKey($complaint->id)->lockForUpdate()->firstOrFail();
+            $isDoctor = $request->user()->role->name === 'Doctor';
+            if ($isDoctor) {
+                abort_unless($consultation && (int) $consultation->doctor_id === (int) $request->user()->id, 403);
+            }
+
+            $record = $complaint->medicalRecord()->lockForUpdate()->first();
+            if ($record) {
+                abort_unless($complaint->patient_id && (int) $record->patient_id === (int) $complaint->patient_id
+                    && (!$consultation || (int) $record->patient_id === (int) $consultation->patient_id),
+                    422, 'Reconcile the linked patient before updating the clinical notes.');
+                $record->update([
+                    'diagnosis' => $data['diagnosis'],
+                    'recommendation' => $data['treatment'] ?? null,
+                    'medication_taken' => $data['prescription'] ?? null,
+                    'attending_physician' => $isDoctor ? $request->user()->fullName() : $record->attending_physician,
+                ]);
+            }
+
+            $complaint->update($data);
+            ActivityLogger::log('updated clinical notes for complaint #' . $complaint->id);
+        });
 
         return redirect()->back()->with('success', 'Clinical notes saved.');
     }

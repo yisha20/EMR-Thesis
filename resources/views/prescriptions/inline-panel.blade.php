@@ -19,7 +19,7 @@
 >
     <div class="inline-prescription-toolbar">
         <div>
-            <p class="eyebrow">Prescription preview</p>
+            <p class="eyebrow">{{ $previewLabel ?? 'Prescription' }} preview</p>
             <h3>{{ $prescription->prescription_number }}</h3>
         </div>
         <div class="inline-prescription-actions">
@@ -27,9 +27,11 @@
                 <button type="button" class="btn btn-primary btn-sm" data-prescription-print="{{ $panelId }}">
                     <i class="fa fa-print"></i> Print
                 </button>
-                <a href="{{ route('prescriptions.download', $prescription) }}" class="btn btn-light btn-sm">
-                    <i class="fa fa-download"></i> PDF
-                </a>
+                @if ($canDownload ?? true)
+                    <a href="{{ route('prescriptions.download', $prescription) }}" class="btn btn-light btn-sm">
+                        <i class="fa fa-download"></i> PDF
+                    </a>
+                @endif
             @endif
             @if ($showClose)
                 <button type="button" class="btn btn-light btn-sm" data-prescription-close="{{ $panelId }}" aria-label="Close prescription preview">

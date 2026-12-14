@@ -15,6 +15,17 @@
         <ul class="nav nav-tabs card-header-tabs"><li class="nav-item"><a class="nav-link active" href="{{ route('patients.index') }}">View Patient <span aria-hidden="true">&times;</span></a></li></ul>
     </div>
     <div class="card-body">
+        @if (in_array(optional(auth()->user()->role)->name, ['Administrator', 'Nurse'], true))
+            @if ($patient->isUnidentifiedEmergency())
+                <a class="btn btn-primary mb-3" href="{{ route('patient-merges.create', $patient) }}">Identify / Link Patient</a>
+            @endif
+            @foreach ($reconciledSources as $source)
+                <p><a href="{{ route('patients.show', $source) }}">Original intake profile &middot; {{ $source->temporary_identifier ?: $source->id_number ?: '#'.$source->id }}</a></p>
+            @endforeach
+            @if ($patient->profile_status === 'merged' && $patient->healthExaminationRecord)
+                <p><a href="{{ route('patients.edit', $patient) }}">Open original profile and health examination</a></p>
+            @endif
+        @endif
         @php
             $patientFullName = trim($patient->first_name . ' ' . $patient->middle_name . ' ' . $patient->last_name);
             $patientValue = function ($value) {

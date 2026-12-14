@@ -49,7 +49,10 @@ class DashboardController extends Controller
                 ->where('status', 'Completed')->whereDate('completed_at', $today)->count();
         }
 
-        $recentActivityLogs = ActivityLog::latest()->with('user')->take(5)->get();
+        $recentActivityLogs = ActivityLog::latest()->with('user')
+            ->when($roleName !== 'Administrator', function ($query) use ($request) {
+                $query->where('user_id', $request->user()->id);
+            })->take(5)->get();
         $recentConsultations = MedicalRecord::with('patient')
             ->where(function ($query) {
                 $query->whereNull('record_type')->orWhere('record_type', 'Consultation');

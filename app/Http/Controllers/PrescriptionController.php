@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ActivityLogger;
+use App\MedicalCertificate;
+use App\PatientAccount;
 use App\Patient;
 use App\Prescription;
 use Illuminate\Http\Request;
@@ -12,15 +14,32 @@ class PrescriptionController extends Controller
 {
     public function index(Request $request)
     {
+        $type = $request->query('type');
+        $documentType = in_array($type, ['certificates', 'legacy'], true) ? $type : 'prescriptions';
+        if ($documentType === 'certificates') {
+            $account = $request->user()->patientAccount;
+            $documents = MedicalCertificate::with('doctor')->where('status', 'issued')
+                ->whereIn('patient_id', PatientAccount::whereIn('id', $account ? $account->accessibleAccountIds() : [])
+                    ->whereNotNull('patient_id')->select('patient_id'))
+                ->latest('issued_at')->paginate(10)->appends(['type' => $documentType]);
+
+            return view('student.prescriptions', compact('documents', 'documentType'));
+        }
+
         $student = $request->user()->student()->firstOrFail();
         $patient = Patient::where('id_number', $student->student_id_number)->first();
-        $prescriptions = Prescription::with(['patient', 'doctor', 'consultation'])
+        $documents = Prescription::with(['patient', 'doctor', 'consultation'])
             ->when($patient, function ($query) use ($patient) { $query->where('patient_id', $patient->id); })
             ->when(!$patient, function ($query) { $query->whereRaw('1 = 0'); })
-            ->latest()
-            ->paginate(10);
+            ->when($documentType === 'legacy', function ($query) {
+                $query->where('prescription_type', 'Medical Certificate');
+            }, function ($query) {
+                $query->where(function ($prescriptions) {
+                    $prescriptions->whereNull('prescription_type')->orWhere('prescription_type', '<>', 'Medical Certificate');
+                });
+            })->latest()->paginate(10)->appends(['type' => $documentType]);
 
-        return view('student.prescriptions', compact('prescriptions'));
+        return view('student.prescriptions', compact('documents', 'documentType'));
     }
 
     public function show(Request $request, Prescription $prescription)

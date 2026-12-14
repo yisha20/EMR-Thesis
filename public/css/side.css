@@ -1065,8 +1065,8 @@ td .btn .fa-archive {
 }
 .record-pagination-links .page-item.disabled .page-link { color: #93a9b5; background: #f7fafc; }
 
-body.dark-mode .record-pagination-bar { border-color: var(--emr-line); background: var(--emr-surface-soft); }
-body.dark-mode .record-pagination-links .page-link { border-color: var(--emr-line); background: var(--emr-surface); }
+html.dark-mode body .record-pagination-bar { border-color: var(--emr-line); background: var(--emr-surface-soft); }
+html.dark-mode body .record-pagination-links .page-link { border-color: var(--emr-line); background: var(--emr-surface); }
 
 @media (max-width: 575.98px) {
   .record-pagination-bar { align-items: flex-start; flex-direction: column; }
@@ -1148,8 +1148,8 @@ body.dark-mode .record-pagination-links .page-link { border-color: var(--emr-lin
   text-align: center;
 }
 
-body.dark-mode .census-detail-panel > .dashboard-panel-header { border-color: var(--emr-line); }
-body.dark-mode .census-detail-table th { background: var(--emr-surface-soft); }
+html.dark-mode body .census-detail-panel > .dashboard-panel-header { border-color: var(--emr-line); }
+html.dark-mode body .census-detail-table th { background: var(--emr-surface-soft); }
 
 @media (max-width: 767.98px) {
   .census-detail-panel > .dashboard-panel-header { align-items: flex-start; flex-direction: column; gap: 6px; }
@@ -3719,7 +3719,7 @@ body.sidebar-collapsed .emr-page-container {
   border-width: 6px 6px 6px 0;
 }
 
-body.dark-mode .emr-sidebar-tooltip .tooltip-inner {
+html.dark-mode body .emr-sidebar-tooltip .tooltip-inner {
   background: #1b3144;
   border-color: #477b9b;
   border-left-color: #5dade2;
@@ -3727,12 +3727,12 @@ body.dark-mode .emr-sidebar-tooltip .tooltip-inner {
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
 }
 
-body.dark-mode .emr-sidebar-tooltip.bs-tooltip-right .arrow::before {
+html.dark-mode body .emr-sidebar-tooltip.bs-tooltip-right .arrow::before {
   border-right-color: #5dade2;
 }
 
-body.dark-mode,
-body.dark-mode .emr-shell {
+html.dark-mode body,
+html.dark-mode body .emr-shell {
   --emr-bg: #0e1720;
   --emr-surface: #142231;
   --emr-surface-soft: #1b3144;
@@ -3749,534 +3749,534 @@ body.dark-mode .emr-shell {
   color: var(--emr-text);
 }
 
-body.dark-mode .emr-navbar.bg-white,
-body.dark-mode .navbar.bg-white {
+html.dark-mode body .emr-navbar.bg-white,
+html.dark-mode body .navbar.bg-white {
   background: rgba(20, 34, 49, 0.96) !important;
   border-bottom-color: var(--emr-line);
 }
 
-body.dark-mode .navbar-brand,
-body.dark-mode .navbar-nav .nav-link,
-body.dark-mode .dropdown-toggle {
+html.dark-mode body .navbar-brand,
+html.dark-mode body .navbar-nav .nav-link,
+html.dark-mode body .dropdown-toggle {
   color: var(--emr-text) !important;
 }
 
-body.dark-mode .dropdown-menu,
-body.dark-mode .card,
-body.dark-mode .profile-identity-card,
-body.dark-mode .profile-details-card,
-body.dark-mode .profile-data-item,
-body.dark-mode .patient-overview-card,
-body.dark-mode .patient-overview-details,
-body.dark-mode .dashboard-tile,
-body.dark-mode .dashboard-stats-panel,
-body.dark-mode .dashboard-summary-box,
-body.dark-mode .dashboard-activity-card,
-body.dark-mode .mobile-module-message,
-body.dark-mode .info-card,
-body.dark-mode .staff-card,
-body.dark-mode .contact-card,
-body.dark-mode .contact-brand-card,
-body.dark-mode .developer-panel,
-body.dark-mode .feature-panel,
-body.dark-mode .login-card-modern {
+html.dark-mode body .dropdown-menu,
+html.dark-mode body .card,
+html.dark-mode body .profile-identity-card,
+html.dark-mode body .profile-details-card,
+html.dark-mode body .profile-data-item,
+html.dark-mode body .patient-overview-card,
+html.dark-mode body .patient-overview-details,
+html.dark-mode body .dashboard-tile,
+html.dark-mode body .dashboard-stats-panel,
+html.dark-mode body .dashboard-summary-box,
+html.dark-mode body .dashboard-activity-card,
+html.dark-mode body .mobile-module-message,
+html.dark-mode body .info-card,
+html.dark-mode body .staff-card,
+html.dark-mode body .contact-card,
+html.dark-mode body .contact-brand-card,
+html.dark-mode body .developer-panel,
+html.dark-mode body .feature-panel,
+html.dark-mode body .login-card-modern {
   background: var(--emr-surface) !important;
   border-color: var(--emr-line) !important;
   color: var(--emr-text);
 }
 
-body.dark-mode .card-header,
-body.dark-mode .patient-table-header.card-header,
-body.dark-mode .user-table-header.card-header,
-body.dark-mode .service-table-header.card-header,
-body.dark-mode .table thead th,
-body.dark-mode .thead-light th {
+html.dark-mode body .card-header,
+html.dark-mode body .patient-table-header.card-header,
+html.dark-mode body .user-table-header.card-header,
+html.dark-mode body .service-table-header.card-header,
+html.dark-mode body .table thead th,
+html.dark-mode body .thead-light th {
   background: var(--emr-surface-soft) !important;
   border-color: var(--emr-line) !important;
   color: var(--emr-muted);
 }
 
-body.dark-mode .table,
-body.dark-mode .table td,
-body.dark-mode .table th {
+html.dark-mode body .table,
+html.dark-mode body .table td,
+html.dark-mode body .table th {
   background: var(--emr-surface);
   border-color: var(--emr-line) !important;
   color: var(--emr-text);
 }
 
-body.dark-mode .table-hover tbody tr:hover,
-body.dark-mode .dashboard-activity-table tbody tr:hover {
+html.dark-mode body .table-hover tbody tr:hover,
+html.dark-mode body .dashboard-activity-table tbody tr:hover {
   background: #18364a;
 }
 
-body.dark-mode .patient-data-table thead th,
-body.dark-mode .user-data-table thead th,
-body.dark-mode .service-data-table thead th {
+html.dark-mode body .patient-data-table thead th,
+html.dark-mode body .user-data-table thead th,
+html.dark-mode body .service-data-table thead th {
   background: var(--emr-surface-soft) !important;
   border-bottom-color: var(--emr-line) !important;
 }
 
-body.dark-mode .patient-data-table tbody td,
-body.dark-mode .user-data-table tbody td,
-body.dark-mode .service-data-table tbody td {
+html.dark-mode body .patient-data-table tbody td,
+html.dark-mode body .user-data-table tbody td,
+html.dark-mode body .service-data-table tbody td {
   color: var(--emr-text);
 }
 
-body.dark-mode .patient-table-avatar {
+html.dark-mode body .patient-table-avatar {
   background: var(--emr-surface-soft);
   border-color: var(--emr-line);
 }
 
-body.dark-mode .table-action-button,
-body.dark-mode .table-action-button.btn {
+html.dark-mode body .table-action-button,
+html.dark-mode body .table-action-button.btn {
   background: var(--emr-surface-soft) !important;
   border-color: var(--emr-line) !important;
   color: var(--emr-muted) !important;
 }
 
-body.dark-mode .table-action-button:hover,
-body.dark-mode .table-action-button.btn:hover {
+html.dark-mode body .table-action-button:hover,
+html.dark-mode body .table-action-button.btn:hover {
   background: var(--emr-accent-soft) !important;
   border-color: rgba(93, 173, 226, 0.35) !important;
   color: var(--emr-primary) !important;
 }
 
-body.dark-mode .table-action-danger,
-body.dark-mode .table-action-danger.btn {
+html.dark-mode body .table-action-danger,
+html.dark-mode body .table-action-danger.btn {
   background: rgba(185, 74, 90, 0.15) !important;
   border-color: rgba(185, 74, 90, 0.45) !important;
   color: #f5a3ad !important;
 }
 
-body.dark-mode .table-action-danger:hover,
-body.dark-mode .table-action-danger.btn:hover {
+html.dark-mode body .table-action-danger:hover,
+html.dark-mode body .table-action-danger.btn:hover {
   background: #b94a5a !important;
   border-color: #b94a5a !important;
   color: #ffffff !important;
 }
 
-body.dark-mode .form-control,
-body.dark-mode .custom-select,
-body.dark-mode .input-group-text,
-body.dark-mode input,
-body.dark-mode textarea,
-body.dark-mode select {
+html.dark-mode body .form-control,
+html.dark-mode body .custom-select,
+html.dark-mode body .input-group-text,
+html.dark-mode body input,
+html.dark-mode body textarea,
+html.dark-mode body select {
   background: var(--emr-surface-soft) !important;
   border-color: var(--emr-line) !important;
   color: var(--emr-text) !important;
 }
 
-body.dark-mode .form-control::placeholder,
-body.dark-mode input::placeholder,
-body.dark-mode textarea::placeholder {
+html.dark-mode body .form-control::placeholder,
+html.dark-mode body input::placeholder,
+html.dark-mode body textarea::placeholder {
   color: #8baec5;
 }
 
-body.dark-mode label,
-body.dark-mode .profile-page-heading h1,
-body.dark-mode .profile-identity-card h2,
-body.dark-mode .patient-overview-card h2,
-body.dark-mode .profile-details-header h2,
-body.dark-mode .profile-data-item strong,
-body.dark-mode .dashboard-heading h1,
-body.dark-mode .dashboard-tile strong,
-body.dark-mode .dashboard-summary-box strong,
-body.dark-mode .dashboard-activity-header h2,
-body.dark-mode .dashboard-stats-header h2,
-body.dark-mode .activity-actor,
-body.dark-mode .activity-target,
-body.dark-mode .info-card h2,
-body.dark-mode .feature-panel h2,
-body.dark-mode .staff-card h2,
-body.dark-mode .contact-brand-card h2,
-body.dark-mode .developer-panel h3 {
+html.dark-mode body label,
+html.dark-mode body .profile-page-heading h1,
+html.dark-mode body .profile-identity-card h2,
+html.dark-mode body .patient-overview-card h2,
+html.dark-mode body .profile-details-header h2,
+html.dark-mode body .profile-data-item strong,
+html.dark-mode body .dashboard-heading h1,
+html.dark-mode body .dashboard-tile strong,
+html.dark-mode body .dashboard-summary-box strong,
+html.dark-mode body .dashboard-activity-header h2,
+html.dark-mode body .dashboard-stats-header h2,
+html.dark-mode body .activity-actor,
+html.dark-mode body .activity-target,
+html.dark-mode body .info-card h2,
+html.dark-mode body .feature-panel h2,
+html.dark-mode body .staff-card h2,
+html.dark-mode body .contact-brand-card h2,
+html.dark-mode body .developer-panel h3 {
   color: var(--emr-text);
 }
 
-body.dark-mode .dashboard-tile > span:not(.tile-icon),
-body.dark-mode .profile-page-heading span,
-body.dark-mode .profile-data-item span,
-body.dark-mode .dashboard-summary-box span,
-body.dark-mode .dashboard-activity-table td:last-child,
-body.dark-mode .activity-action-line,
-body.dark-mode .activity-action-text,
-body.dark-mode .activity-target-wrap,
-body.dark-mode .section-heading span,
-body.dark-mode .info-hero p,
-body.dark-mode .info-card p,
-body.dark-mode .contact-brand-card p,
-body.dark-mode .contact-card p,
-body.dark-mode .staff-card p,
-body.dark-mode .developer-panel p {
+html.dark-mode body .dashboard-tile > span:not(.tile-icon),
+html.dark-mode body .profile-page-heading span,
+html.dark-mode body .profile-data-item span,
+html.dark-mode body .dashboard-summary-box span,
+html.dark-mode body .dashboard-activity-table td:last-child,
+html.dark-mode body .activity-action-line,
+html.dark-mode body .activity-action-text,
+html.dark-mode body .activity-target-wrap,
+html.dark-mode body .section-heading span,
+html.dark-mode body .info-hero p,
+html.dark-mode body .info-card p,
+html.dark-mode body .contact-brand-card p,
+html.dark-mode body .contact-card p,
+html.dark-mode body .staff-card p,
+html.dark-mode body .developer-panel p {
   color: var(--emr-muted);
 }
 
-body.dark-mode .timeline-item {
+html.dark-mode body .timeline-item {
   border-bottom-color: var(--emr-line);
 }
 
-body.dark-mode .timeline-marker::before {
+html.dark-mode body .timeline-marker::before {
   background: var(--emr-line);
 }
 
-body.dark-mode .timeline-title,
-body.dark-mode .timeline-meta strong {
+html.dark-mode body .timeline-title,
+html.dark-mode body .timeline-meta strong {
   color: var(--emr-text);
 }
 
-body.dark-mode .timeline-meta,
-body.dark-mode .timeline-description,
-body.dark-mode .timeline-time {
+html.dark-mode body .timeline-meta,
+html.dark-mode body .timeline-description,
+html.dark-mode body .timeline-time {
   color: var(--emr-muted);
 }
 
-body.dark-mode .activity-history-header,
-body.dark-mode .activity-history-filter,
-body.dark-mode .activity-history-panel {
+html.dark-mode body .activity-history-header,
+html.dark-mode body .activity-history-filter,
+html.dark-mode body .activity-history-panel {
   background: var(--emr-surface) !important;
   border-color: var(--emr-line);
 }
 
-body.dark-mode .shortcut-dashboard-card {
+html.dark-mode body .shortcut-dashboard-card {
   background: var(--emr-surface);
   border-color: var(--emr-line);
 }
 
-body.dark-mode .shortcut-card-media {
+html.dark-mode body .shortcut-card-media {
   background: var(--emr-surface-soft);
 }
 
-body.dark-mode .shortcut-card-title {
+html.dark-mode body .shortcut-card-title {
   color: var(--emr-text);
 }
 
-body.dark-mode .shortcut-card-description {
+html.dark-mode body .shortcut-card-description {
   color: var(--emr-muted);
 }
 
-body.dark-mode .nurse-header-clock,
-body.dark-mode .nurse-workflow-chart {
+html.dark-mode body .nurse-header-clock,
+html.dark-mode body .nurse-workflow-chart {
   background: var(--emr-surface);
   border-color: var(--emr-line);
 }
 
-body.dark-mode .activity-history-item {
+html.dark-mode body .activity-history-item {
   border-bottom-color: var(--emr-line);
 }
 
-body.dark-mode .activity-history-marker::before {
+html.dark-mode body .activity-history-marker::before {
   background: var(--emr-line);
 }
 
-body.dark-mode .activity-history-header h1,
-body.dark-mode .activity-history-filter label,
-body.dark-mode .activity-history-title-row strong,
-body.dark-mode .activity-history-content p strong {
+html.dark-mode body .activity-history-header h1,
+html.dark-mode body .activity-history-filter label,
+html.dark-mode body .activity-history-title-row strong,
+html.dark-mode body .activity-history-content p strong {
   color: var(--emr-text);
 }
 
-body.dark-mode .activity-history-header span,
-body.dark-mode .activity-history-content p,
-body.dark-mode .activity-history-description,
-body.dark-mode .activity-history-time {
+html.dark-mode body .activity-history-header span,
+html.dark-mode body .activity-history-content p,
+html.dark-mode body .activity-history-description,
+html.dark-mode body .activity-history-time {
   color: var(--emr-muted);
 }
 
-body.dark-mode .doctor-calendar-card,
-body.dark-mode .doctor-consultation-card,
-body.dark-mode .doctor-analytics-card,
-body.dark-mode .doctor-kpi-card,
-body.dark-mode .kpi-glass-card {
+html.dark-mode body .doctor-calendar-card,
+html.dark-mode body .doctor-consultation-card,
+html.dark-mode body .doctor-analytics-card,
+html.dark-mode body .doctor-kpi-card,
+html.dark-mode body .kpi-glass-card {
   background: var(--emr-surface) !important;
 }
 
-body.dark-mode .doctor-panel-icon,
-body.dark-mode .doctor-kpi-icon,
-body.dark-mode .doctor-consultation-icon {
+html.dark-mode body .doctor-panel-icon,
+html.dark-mode body .doctor-kpi-icon,
+html.dark-mode body .doctor-consultation-icon {
   background: var(--emr-accent-soft);
   border-color: #3f6e8f;
   color: var(--emr-primary);
 }
 
-body.dark-mode .kpi-title,
-body.dark-mode .kpi-value {
+html.dark-mode body .kpi-title,
+html.dark-mode body .kpi-value {
   color: var(--emr-text);
 }
 
-body.dark-mode .kpi-subtitle {
+html.dark-mode body .kpi-subtitle {
   color: var(--emr-muted);
 }
 
-body.dark-mode .kpi-glass-card::after {
+html.dark-mode body .kpi-glass-card::after {
   background: var(--emr-bg);
   border-color: var(--emr-line);
 }
 
-body.dark-mode .doctor-calendar-weekdays,
-body.dark-mode .doctor-calendar-grid,
-body.dark-mode .doctor-calendar-day,
-body.dark-mode .doctor-consultation-item {
+html.dark-mode body .doctor-calendar-weekdays,
+html.dark-mode body .doctor-calendar-grid,
+html.dark-mode body .doctor-calendar-day,
+html.dark-mode body .doctor-consultation-item {
   background: var(--emr-surface-soft);
   border-color: var(--emr-line);
 }
 
-body.dark-mode .doctor-calendar-day {
+html.dark-mode body .doctor-calendar-day {
   color: var(--emr-text);
 }
 
-body.dark-mode .doctor-calendar-day:not(.is-empty):hover {
+html.dark-mode body .doctor-calendar-day:not(.is-empty):hover {
   background: var(--emr-accent-soft);
   color: var(--emr-primary);
 }
 
-body.dark-mode .doctor-consultation-title strong {
+html.dark-mode body .doctor-consultation-title strong {
   color: var(--emr-text);
 }
 
-body.dark-mode .doctor-consultation-item p,
-body.dark-mode .doctor-consultation-item time {
+html.dark-mode body .doctor-consultation-item p,
+html.dark-mode body .doctor-consultation-item time {
   color: var(--emr-muted);
 }
 
-body.dark-mode .dashboard-line-icon,
-body.dark-mode .info-icon,
-body.dark-mode .contact-card span {
+html.dark-mode body .dashboard-line-icon,
+html.dark-mode body .info-icon,
+html.dark-mode body .contact-card span {
   background: var(--emr-accent-soft);
   border-color: #3f6e8f;
   color: var(--emr-primary);
 }
 
-body.dark-mode .profile-page-shell {
+html.dark-mode body .profile-page-shell {
   background: var(--emr-bg);
 }
 
-body.dark-mode .profile-card-accent {
+html.dark-mode body .profile-card-accent {
   background: linear-gradient(135deg, #18364a, #142231);
 }
 
-body.dark-mode .profile-avatar-wrap {
+html.dark-mode body .profile-avatar-wrap {
   background: var(--emr-surface);
   border-color: var(--emr-line);
 }
 
-body.dark-mode .profile-details-header {
+html.dark-mode body .profile-details-header {
   border-bottom-color: var(--emr-line);
 }
 
-body.dark-mode .profile-data-item em {
+html.dark-mode body .profile-data-item em {
   color: #8baec5;
 }
 
-body.dark-mode .profile-info-banner {
+html.dark-mode body .profile-info-banner {
   background: rgba(93, 173, 226, 0.12);
   border-color: rgba(93, 173, 226, 0.35);
   color: #cfeeff;
 }
 
-body.dark-mode .patient-photo-panel,
-body.dark-mode .patient-form-fields,
-body.dark-mode .user-photo-panel,
-body.dark-mode .user-form-fields,
-body.dark-mode .service-create-form,
-body.dark-mode .medical-record-canvas,
-body.dark-mode .medical-record-patient-grid div {
+html.dark-mode body .patient-photo-panel,
+html.dark-mode body .patient-form-fields,
+html.dark-mode body .user-photo-panel,
+html.dark-mode body .user-form-fields,
+html.dark-mode body .service-create-form,
+html.dark-mode body .medical-record-canvas,
+html.dark-mode body .medical-record-patient-grid div {
   background: var(--emr-surface) !important;
   border-color: var(--emr-line) !important;
 }
 
-body.dark-mode .patient-photo-frame,
-body.dark-mode .patient-gender-options,
-body.dark-mode .user-photo-frame,
-body.dark-mode .user-gender-options,
-body.dark-mode .medical-record-banner {
+html.dark-mode body .patient-photo-frame,
+html.dark-mode body .patient-gender-options,
+html.dark-mode body .user-photo-frame,
+html.dark-mode body .user-gender-options,
+html.dark-mode body .medical-record-banner {
   background: var(--emr-surface-soft);
   border-color: var(--emr-line);
 }
 
-body.dark-mode .patient-photo-frame,
-body.dark-mode .user-photo-frame {
+html.dark-mode body .patient-photo-frame,
+html.dark-mode body .user-photo-frame {
   border-color: var(--emr-surface);
 }
 
-body.dark-mode .patient-form-grid label,
-body.dark-mode .user-form-grid label,
-body.dark-mode .service-form-grid label {
+html.dark-mode body .patient-form-grid label,
+html.dark-mode body .user-form-grid label,
+html.dark-mode body .service-form-grid label {
   color: var(--emr-muted);
 }
 
-body.dark-mode .service-form-footer {
+html.dark-mode body .service-form-footer {
   border-top-color: var(--emr-line);
 }
 
-body.dark-mode .service-created-by {
+html.dark-mode body .service-created-by {
   color: var(--emr-muted);
 }
 
-body.dark-mode .medical-record-banner-title {
+html.dark-mode body .medical-record-banner-title {
   border-bottom-color: var(--emr-line);
 }
 
-body.dark-mode .medical-record-banner-title h1,
-body.dark-mode .medical-record-patient-grid strong,
-body.dark-mode .medical-record-table tbody td {
+html.dark-mode body .medical-record-banner-title h1,
+html.dark-mode body .medical-record-patient-grid strong,
+html.dark-mode body .medical-record-table tbody td {
   color: var(--emr-text);
 }
 
-body.dark-mode .medical-record-patient-grid span,
-body.dark-mode .medical-record-table thead th {
+html.dark-mode body .medical-record-patient-grid span,
+html.dark-mode body .medical-record-table thead th {
   color: var(--emr-muted);
 }
 
-body.dark-mode .medical-record-table thead th {
+html.dark-mode body .medical-record-table thead th {
   background: var(--emr-surface-soft) !important;
   border-bottom-color: var(--emr-line) !important;
 }
 
-body.dark-mode .consultation-info-note {
+html.dark-mode body .consultation-info-note {
   background: rgba(93, 173, 226, 0.12);
   border-color: rgba(93, 173, 226, 0.35);
   color: #cfeeff;
 }
 
-body.dark-mode .consultation-vitals-label {
+html.dark-mode body .consultation-vitals-label {
   color: var(--emr-muted);
 }
 
-body.dark-mode .consultation-vitals-row .form-inline {
+html.dark-mode body .consultation-vitals-row .form-inline {
   background: var(--emr-surface-soft);
   border-color: var(--emr-line);
 }
 
-body.dark-mode .consultation-vitals-row .form-inline label:first-child,
-body.dark-mode .consultation-vitals-row .form-inline label:last-child {
+html.dark-mode body .consultation-vitals-row .form-inline label:first-child,
+html.dark-mode body .consultation-vitals-row .form-inline label:last-child {
   background: #142231;
   border-color: var(--emr-line);
   color: var(--emr-muted);
 }
 
-body.dark-mode .consultation-vitals-row .form-inline input {
+html.dark-mode body .consultation-vitals-row .form-inline input {
   color: var(--emr-text);
 }
 
-body.dark-mode .consultation-edit-page,
-body.dark-mode .consultation-edit-canvas {
+html.dark-mode body .consultation-edit-page,
+html.dark-mode body .consultation-edit-canvas {
   background: var(--emr-surface) !important;
   border-color: var(--emr-line) !important;
 }
 
-body.dark-mode .consultation-edit-header {
+html.dark-mode body .consultation-edit-header {
   background: var(--emr-surface-soft);
   border-color: var(--emr-line);
 }
 
-body.dark-mode .consultation-edit-header h1,
-body.dark-mode .consultation-meta-row strong {
+html.dark-mode body .consultation-edit-header h1,
+html.dark-mode body .consultation-meta-row strong {
   color: var(--emr-text);
 }
 
-body.dark-mode .consultation-meta-row div {
+html.dark-mode body .consultation-meta-row div {
   border-right-color: var(--emr-line);
 }
 
-body.dark-mode .consultation-meta-row span,
-body.dark-mode .consultation-audit-note span,
-body.dark-mode .consultation-edit-grid label {
+html.dark-mode body .consultation-meta-row span,
+html.dark-mode body .consultation-audit-note span,
+html.dark-mode body .consultation-edit-grid label {
   color: var(--emr-muted);
 }
 
-body.dark-mode .consultation-audit-note {
+html.dark-mode body .consultation-audit-note {
   background: var(--emr-surface-soft);
   border-color: var(--emr-line);
 }
 
-body.dark-mode .consultation-audit-note b {
+html.dark-mode body .consultation-audit-note b {
   color: var(--emr-text);
 }
 
-body.dark-mode .patient-overview-card > strong {
+html.dark-mode body .patient-overview-card > strong {
   color: var(--emr-primary);
 }
 
-body.dark-mode .active-users-count span {
+html.dark-mode body .active-users-count span {
   background: var(--emr-surface-soft);
   border-color: var(--emr-line);
   color: var(--emr-muted);
 }
 
-body.dark-mode .active-users-count.has-active-users span {
+html.dark-mode body .active-users-count.has-active-users span {
   background: rgba(93, 173, 226, 0.14);
   border-color: rgba(93, 173, 226, 0.42);
   color: #cfeeff;
 }
 
-body.dark-mode .sidepanel {
+html.dark-mode body .sidepanel {
   background: #111827;
   border-right-color: #26394a;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
 }
 
-body.dark-mode .sidepanel-brand,
-body.dark-mode .sidepanel-brand-copy strong {
+html.dark-mode body .sidepanel-brand,
+html.dark-mode body .sidepanel-brand-copy strong {
   color: #fff;
 }
 
-body.dark-mode .sidepanel-logo {
+html.dark-mode body .sidepanel-logo {
   background: #ffffff;
   border-color: #5dade2;
 }
 
-body.dark-mode .sidepanel-brand-copy small,
-body.dark-mode .sidepanel-section-label,
-body.dark-mode .sidepanel-search,
-body.dark-mode .sidepanel-menu a,
-body.dark-mode .sidepanel-footer a,
-body.dark-mode .theme-mode-row,
-body.dark-mode .sidebar-copyright {
+html.dark-mode body .sidepanel-brand-copy small,
+html.dark-mode body .sidepanel-section-label,
+html.dark-mode body .sidepanel-search,
+html.dark-mode body .sidepanel-menu a,
+html.dark-mode body .sidepanel-footer a,
+html.dark-mode body .theme-mode-row,
+html.dark-mode body .sidebar-copyright {
   color: #9fb8ca;
 }
 
-body.dark-mode .sidebar-toggle,
-body.dark-mode .sidepanel-search {
+html.dark-mode body .sidebar-toggle,
+html.dark-mode body .sidepanel-search {
   background: #172334;
   border-color: #2f78a0;
 }
 
-body.dark-mode .sidebar-toggle {
+html.dark-mode body .sidebar-toggle {
   border-color: #5dade2;
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
   color: #d8edf9;
 }
 
-body.dark-mode .sidebar-toggle,
-body.dark-mode .sidepanel-search i,
-body.dark-mode .sidepanel-menu a i,
-body.dark-mode .sidepanel-footer a i,
-body.dark-mode .theme-mode-label i {
+html.dark-mode body .sidebar-toggle,
+html.dark-mode body .sidepanel-search i,
+html.dark-mode body .sidepanel-menu a i,
+html.dark-mode body .sidepanel-footer a i,
+html.dark-mode body .theme-mode-label i {
   color: #9fc8e6;
 }
 
-body.dark-mode .sidepanel-search input {
+html.dark-mode body .sidepanel-search input {
   color: #fff;
 }
 
-body.dark-mode .sidepanel-search input::placeholder {
+html.dark-mode body .sidepanel-search input::placeholder {
   color: #8baec5;
 }
 
-body.dark-mode .sidepanel-menu a:hover,
-body.dark-mode .sidepanel-footer a:hover,
-body.dark-mode .theme-mode-row:hover {
+html.dark-mode body .sidepanel-menu a:hover,
+html.dark-mode body .sidepanel-footer a:hover,
+html.dark-mode body .theme-mode-row:hover {
   background: #172334;
   color: #fff;
 }
 
-body.dark-mode .sidepanel-menu a:hover i,
-body.dark-mode .sidepanel-footer a:hover i,
-body.dark-mode .theme-mode-row:hover i {
+html.dark-mode body .sidepanel-menu a:hover i,
+html.dark-mode body .sidepanel-footer a:hover i,
+html.dark-mode body .theme-mode-row:hover i {
   color: #fff;
 }
 
-body.dark-mode .sidepanel-footer {
+html.dark-mode body .sidepanel-footer {
   border-top-color: #26394a;
 }
 
@@ -6096,18 +6096,18 @@ body.dark-mode .sidepanel-footer {
   margin: 0.25rem 0;
 }
 
-body.dark-mode .clinic-notification-dropdown,
-body.dark-mode .clinic-notification-heading,
-body.dark-mode .clinic-notification-item,
-body.dark-mode .consultation-complete-toast,
-body.dark-mode .notification-history-item {
+html.dark-mode body .clinic-notification-dropdown,
+html.dark-mode body .clinic-notification-heading,
+html.dark-mode body .clinic-notification-item,
+html.dark-mode body .consultation-complete-toast,
+html.dark-mode body .notification-history-item {
   background: var(--emr-surface);
   border-color: var(--emr-line);
   color: var(--emr-text);
 }
 
-body.dark-mode .clinic-notification-item.is-unread,
-body.dark-mode .notification-history-item.is-unread {
+html.dark-mode body .clinic-notification-item.is-unread,
+html.dark-mode body .notification-history-item.is-unread {
   background: #17384a;
 }
 
@@ -6321,9 +6321,17 @@ body.dark-mode .notification-history-item.is-unread {
 
 @media (max-width: 767.98px) {
   .nurse-dashboard-heading {
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
   }
+
+  .nurse-header-clock {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .nurse-header-clock span { white-space: normal; }
 
   .shortcut-stack {
     grid-template-columns: 1fr;
@@ -6435,28 +6443,28 @@ table.data-table.medical-history-table tbody td {
   white-space: normal;
 }
 
-body.dark-mode .table-responsive-shell:has(> table.data-table),
-body.dark-mode .table-responsive:has(> table.data-table),
-body.dark-mode .table-responsive-md:has(> table.data-table),
-body.dark-mode .patient-table-wrap:has(> table.data-table),
-body.dark-mode .user-table-wrap:has(> table.data-table),
-body.dark-mode .service-table-wrap:has(> table.data-table),
-body.dark-mode .medical-record-table-wrap:has(> table.data-table),
-body.dark-mode .emr-data-table-wrap:has(> table.data-table) {
+html.dark-mode body .table-responsive-shell:has(> table.data-table),
+html.dark-mode body .table-responsive:has(> table.data-table),
+html.dark-mode body .table-responsive-md:has(> table.data-table),
+html.dark-mode body .patient-table-wrap:has(> table.data-table),
+html.dark-mode body .user-table-wrap:has(> table.data-table),
+html.dark-mode body .service-table-wrap:has(> table.data-table),
+html.dark-mode body .medical-record-table-wrap:has(> table.data-table),
+html.dark-mode body .emr-data-table-wrap:has(> table.data-table) {
   border-color: #31566c;
 }
 
-body.dark-mode table.data-table thead th {
+html.dark-mode body table.data-table thead th {
   background: #183346 !important;
   border-bottom-color: #31566c !important;
   color: #a9c4d5;
 }
 
-body.dark-mode table.data-table tbody td {
+html.dark-mode body table.data-table tbody td {
   border-bottom-color: #31566c !important;
 }
 
-body.dark-mode table.data-table tbody tr:hover > td {
+html.dark-mode body table.data-table tbody tr:hover > td {
   background: #19384c;
 }
 
@@ -8283,8 +8291,8 @@ body.dark-mode table.data-table tbody tr:hover > td {
   }
 }
 
-body.dark-mode .student-profile-list div,
-body.dark-mode .complaint-detail-grid > div {
+html.dark-mode body .student-profile-list div,
+html.dark-mode body .complaint-detail-grid > div {
   background: var(--emr-surface-soft);
 }
 
@@ -8374,17 +8382,17 @@ table.data-table.medical-history-table tbody td {
   white-space: normal;
 }
 
-body.dark-mode table.data-table thead th {
+html.dark-mode body table.data-table thead th {
   background: #183346 !important;
   border-bottom-color: #31566c !important;
   color: #a9c4d5;
 }
 
-body.dark-mode table.data-table tbody td {
+html.dark-mode body table.data-table tbody td {
   border-bottom-color: #31566c !important;
 }
 
-body.dark-mode table.data-table tbody tr:hover > td {
+html.dark-mode body table.data-table tbody tr:hover > td {
   background: #19384c;
 }
 
@@ -8729,54 +8737,54 @@ body.dark-mode table.data-table tbody tr:hover > td {
   color: #ffffff;
 }
 
-body.dark-mode .alert {
+html.dark-mode body .alert {
   background: #172334;
   border-color: #31485c;
   color: #d8edf9;
 }
 
-body.dark-mode .alert-success {
+html.dark-mode body .alert-success {
   background: #142b27;
   border-left-color: #56c59a;
   color: #bfead8;
 }
 
-body.dark-mode .alert-danger {
+html.dark-mode body .alert-danger {
   background: #321d25;
   border-left-color: #e47b8a;
   color: #f3c1c8;
 }
 
-body.dark-mode .alert-warning {
+html.dark-mode body .alert-warning {
   background: #312918;
   border-left-color: #d9ad52;
   color: #f0d99f;
 }
 
-body.dark-mode .alert-info,
-body.dark-mode .alert-primary {
+html.dark-mode body .alert-info,
+html.dark-mode body .alert-primary {
   background: #162938;
   border-left-color: #5dade2;
   color: #cfeeff;
 }
 
-body.dark-mode .emr-confirmation-modal,
-body.dark-mode .emr-confirmation-modal .modal-header,
-body.dark-mode .emr-confirmation-modal .modal-footer {
+html.dark-mode body .emr-confirmation-modal,
+html.dark-mode body .emr-confirmation-modal .modal-header,
+html.dark-mode body .emr-confirmation-modal .modal-footer {
   background: #172334 !important;
   border-color: #31485c;
 }
 
-body.dark-mode .emr-confirmation-heading h5 {
+html.dark-mode body .emr-confirmation-heading h5 {
   color: #ffffff;
 }
 
-body.dark-mode .emr-confirmation-modal .modal-body {
+html.dark-mode body .emr-confirmation-modal .modal-body {
   background: #111c2a;
   color: #b8cfde;
 }
 
-body.dark-mode .emr-confirmation-cancel {
+html.dark-mode body .emr-confirmation-cancel {
   background: #223247;
   border-color: #3b5368;
   color: #d8edf9;
@@ -9578,7 +9586,7 @@ body.dark-mode .emr-confirmation-cancel {
   padding: 0.85rem;
 }
 
-body.dark-mode .student-concern-description {
+html.dark-mode body .student-concern-description {
   background: #223247;
 }
 
@@ -9712,10 +9720,10 @@ body.dark-mode .student-concern-description {
   width: 16%;
 }
 
-body.dark-mode .dashboard-kpi-card,
-body.dark-mode .dashboard-shortcut-card,
-body.dark-mode .dashboard-panel,
-body.dark-mode .emr-filter-search {
+html.dark-mode body .dashboard-kpi-card,
+html.dark-mode body .dashboard-shortcut-card,
+html.dark-mode body .dashboard-panel,
+html.dark-mode body .emr-filter-search {
   background: var(--emr-surface);
   border-color: var(--emr-line);
 }
@@ -11524,23 +11532,23 @@ td a.btn:not(.table-action-button) {
   width: auto !important;
 }
 
-body.dark-mode .btn-light,
-body.dark-mode .btn-secondary,
-body.dark-mode .btn-outline-primary,
-body.dark-mode .btn-outline-secondary,
-body.dark-mode .table-action-button,
-body.dark-mode .table-action-button.btn {
+html.dark-mode body .btn-light,
+html.dark-mode body .btn-secondary,
+html.dark-mode body .btn-outline-primary,
+html.dark-mode body .btn-outline-secondary,
+html.dark-mode body .table-action-button,
+html.dark-mode body .table-action-button.btn {
   background: #1f2d40 !important;
   border-color: #32455f !important;
   color: #e5edf5 !important;
 }
 
-body.dark-mode .btn-light:hover,
-body.dark-mode .btn-secondary:hover,
-body.dark-mode .btn-outline-primary:hover,
-body.dark-mode .btn-outline-secondary:hover,
-body.dark-mode .table-action-button:hover,
-body.dark-mode .table-action-button.btn:hover {
+html.dark-mode body .btn-light:hover,
+html.dark-mode body .btn-secondary:hover,
+html.dark-mode body .btn-outline-primary:hover,
+html.dark-mode body .btn-outline-secondary:hover,
+html.dark-mode body .table-action-button:hover,
+html.dark-mode body .table-action-button.btn:hover {
   background: #263a52 !important;
   border-color: #4aa3d8 !important;
   color: #ffffff !important;
@@ -12831,7 +12839,6 @@ html, body { overflow-x: hidden; overflow-y: auto; }
 /* Consolidated application shell and clinical workflow components */
 .app-shell{display:flex;min-height:100vh}.sidebar{flex:0 0 var(--sidebar-width,260px)}.main-workspace{flex:1 1 auto;min-width:0;width:auto}
 .assessment-summary-list{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1.2fr);gap:10px 16px}.assessment-summary-list dt,.assessment-summary-list dd{min-width:0;overflow-wrap:break-word;word-break:normal}.assessment-summary-list dd{margin:0}
-.clinical-alert{display:flex;gap:12px;padding:12px;margin-bottom:16px;border-left:4px solid #dc2626;background:#fff7f7}.clinical-alert span{min-width:0}
 .queue-focus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px}.queue-focus-grid article{display:grid;gap:7px;padding:16px;border:1px solid var(--emr-border,#dbe3ea);border-radius:var(--emr-radius,12px)}.queue-ticket{font-size:1.7rem}.queue-actions{display:flex;flex-wrap:wrap;gap:6px}.queue-actions form{margin:0}.queue-policy-form{display:flex;align-items:center;gap:8px}.assessment-check-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}.assessment-check-grid>div{display:grid;grid-template-columns:auto 1fr;gap:5px}.assessment-check-grid small{grid-column:2}.section-ownership{font-weight:700;padding:8px 12px;border-left:4px solid var(--emr-primary,#1d4ed8)}.assessment-form-section{margin-bottom:16px}.account-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px}
 @media(max-width:767px){.sidebar{display:none!important;flex-basis:0!important;width:0!important}.main-workspace{margin-left:0!important;width:100%!important;max-width:100%;overflow-x:hidden}.queue-focus-grid,.assessment-summary-list,.account-filter-grid{grid-template-columns:1fr}.assessment-check-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.queue-policy-form{align-items:stretch;flex-direction:column}.queue-workspace{overflow:visible}.queue-workspace .table-responsive-shell{overflow-x:auto}}
 @media(max-width:390px){.assessment-check-grid{grid-template-columns:1fr}}
@@ -14460,3 +14467,342 @@ html, body { overflow-x: hidden; overflow-y: auto; }
     width: auto;
   }
 }
+
+/* Complaint review uses the available workspace width at each breakpoint. */
+.complaint-workflow-page .complaint-review-header {
+  gap: 12px;
+  padding: 14px 18px;
+}
+.complaint-workflow-page .complaint-header-actions { align-self: start; }
+.complaint-workflow-page .complaint-review-grid,
+.complaint-workspace-grid {
+  display: grid;
+  align-items: start;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.complaint-workspace-grid { margin-top: 14px; }
+.complaint-workspace-main,
+.complaint-workspace-main .complaint-summary-column {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+.complaint-workspace-main > *,
+.complaint-workspace-main .complaint-patient-record,
+.complaint-workflow-page .assessment-summary-card,
+.complaint-workflow-page .complaint-concern-card {
+  margin: 0;
+  min-width: 0;
+}
+.complaint-workspace-main .complaint-summary-column:empty { display: none; }
+.complaint-workflow-page .record-action-grid,
+.complaint-workflow-page .assessment-summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.complaint-workflow-page .record-action-grid .btn,
+.complaint-workflow-page .assessment-summary-actions .btn {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+  white-space: normal;
+}
+.complaint-workflow-page .queue-routing-form {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+}
+.complaint-workflow-page .queue-routing-form [hidden] { display: none; }
+.complaint-workflow-page .concern-primary,
+.complaint-workflow-page .concern-description,
+.complaint-workflow-page .record-link-panel,
+.complaint-workflow-page .previous-visit-item,
+.complaint-workflow-page .summary-detail-list,
+.identity-review { overflow-wrap: anywhere; }
+.complaint-workflow-page .status-step { grid-template-columns: auto minmax(0, 1fr) auto; }
+.complaint-workflow-page .status-step small { color: var(--emr-muted); }
+.timeline-audit > summary { cursor: pointer; color: var(--emr-primary-dark); }
+.identity-review { max-width: 760px; }
+.identity-match { border-top: 1px solid var(--emr-line); padding-top: 1rem; }
+
+@media (min-width: 1000px) {
+  .complaint-workflow-page .complaint-review-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .complaint-workspace-grid { grid-template-columns: minmax(0, 1fr) minmax(260px, .55fr); }
+}
+@media (max-width: 767.98px) {
+  .complaint-workflow-page .complaint-review-header,
+  .complaint-workflow-page .active-queue-card { flex-wrap: wrap; }
+  .complaint-workflow-page .record-action-grid .btn,
+  .complaint-workflow-page .assessment-summary-actions .btn { min-height: 44px; }
+}
+
+.clinical-warning {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid #feb2b2;
+  border-inline-start: 4px solid #b91c1c;
+  border-radius: var(--emr-radius-sm);
+  background: #fff1f2;
+  color: #831821;
+  overflow-wrap: anywhere;
+}
+.clinical-warning > i { font-size: 1.15rem; margin-top: .18rem; }
+.clinical-warning strong { display: block; font-weight: 800; }
+.clinical-warning p { margin: .25rem 0 0; }
+
+/* Shared dark surfaces and foregrounds extend the existing EMR tokens. */
+@media screen {
+  html.dark-mode { color-scheme: dark; background: #0f172a; }
+  html.dark-mode body {
+    --emr-bg: #0f172a;
+    --emr-surface: #1e293b;
+    --emr-surface-soft: #243447;
+    --emr-text: #f1f5f9;
+    --emr-muted: #b5c6d9;
+    --emr-line: #465a70;
+    --emr-primary: #73c8ed;
+    --emr-primary-dark: #9fdbf6;
+    --emr-accent-soft: #18364a;
+    --emr-success: #79e6b3;
+    --emr-warning: #fbd67c;
+    --emr-danger: #ffb4ba;
+  }
+  html.dark-mode body a:not(.btn):not(.nav-link):not(.dropdown-item) { color: var(--emr-primary-dark); }
+  html.dark-mode body :is(.text-muted, .text-secondary, .text-dark, .text-body) { color: var(--emr-muted) !important; }
+  html.dark-mode body :is(.bg-white, .bg-light) { background-color: var(--emr-surface) !important; }
+  html.dark-mode body :is(
+    .student-hero-card, .student-action-card, .student-staff-list article, .student-service-list article,
+    .student-update-card, .student-information-body, .student-symptom-quote, .student-concern-info-grid div,
+    .complaint-review-header, .complaint-patient-record, .complaint-history-card, .concern-primary, .concern-description,
+    .previous-visit-item, .record-link-panel, .workflow-decision-card, .folder-panel-toggle, .soap-card,
+    .prescription-module, .prescription-history-card, .health-timeline-card,
+    .assessment-record-header, .assessment-history-block, .assessment-form-section,
+    .assessment-check-grid > div, .clinical-record-section .assessment-summary-list dd,
+    .emergency-workspace-header, .emergency-form-card, .emergency-status-grid article,
+    .emergency-workspace-tabs, .queue-focus-grid article, .clinic-stack-toast,
+    .clinic-notification-dropdown, .table-responsive-shell, .modal-content, .complaint-modal-header
+  ) {
+    background: var(--emr-surface);
+    border-color: var(--emr-line);
+    color: var(--emr-text);
+  }
+  html.dark-mode body :is(
+    .student-hero-meta span, .student-account-type, .student-action-card:hover,
+    .student-update-icon, .workflow-decision-card.is-selected, .status-step, .queue-overflow-summary td,
+    .assessment-check-grid > div.is-checked, .emergency-workspace-tabs button.active,
+    .assessment-summary-list dd, .record-pagination-bar
+  ) {
+    background: var(--emr-surface-soft);
+    border-color: var(--emr-line);
+    color: var(--emr-text);
+  }
+  html.dark-mode body :is(
+    .student-hero-card h1, .student-hero-card p, .student-concern-primary p,
+    .student-action-card strong, .student-action-card span, .student-update-copy strong,
+    .student-update-copy small, .student-update-copy b, .student-symptom-quote p,
+    .student-concern-info-grid strong, .assessment-summary-list dt,
+    .dashboard-panel-header h2, .queue-routing-form label, .emergency-form-card h2,
+    .emergency-workspace-header h1, .emergency-status-grid strong, .status-step strong,
+    .concern-primary strong, .complaint-fact-list dd, .previous-visit-item span,
+    .folder-panel-title strong, .soap-card h3, .workspace-concern, .close
+  ) { color: var(--emr-text); }
+  html.dark-mode body :is(
+    .eyebrow, .student-portal-eyebrow, .student-concern-info-grid span, .student-symptom-quote span,
+    .complaint-fact-list dt, .summary-detail-list span, .emergency-status-grid span,
+    .workspace-timeline span, .chart-label, .chart-labels, .dashboard-chart-labels,
+    .previous-visit-item time, .activity-empty, .pagination .page-item.disabled .page-link
+  ) { color: var(--emr-muted); }
+  html.dark-mode body :is(.chart-gridline, .chart-axis) { stroke: var(--emr-line); }
+  html.dark-mode body .chart-line { stroke: var(--emr-primary); }
+  html.dark-mode body .chart-point { fill: var(--emr-primary); }
+  html.dark-mode body :is(.page-link, .form-control:disabled, .form-control[readonly], .custom-file-label, option) {
+    background-color: var(--emr-surface-soft);
+    border-color: var(--emr-line);
+    color: var(--emr-text);
+  }
+  html.dark-mode body :is(.form-control, .custom-select):focus {
+    background-color: var(--emr-surface);
+    border-color: var(--emr-primary);
+    color: var(--emr-text);
+  }
+  html.dark-mode body .btn-primary {
+    background: #246383;
+    border-color: #73c8ed;
+    color: #fff;
+  }
+  html.dark-mode body .btn-primary:hover,
+  html.dark-mode body .page-item.active .page-link { background: #164e68; color: #fff; }
+  html.dark-mode body :is(button, a, summary, input, select, textarea):focus-visible {
+    outline: 2px solid var(--emr-primary);
+    outline-offset: 2px;
+  }
+  html.dark-mode body input:is([type="radio"], [type="checkbox"]) { accent-color: var(--emr-primary); }
+  html.dark-mode body :is(.badge-info, .alert-info) { background: #163b56; color: #d7f0ff; border-color: #487d9b; }
+  html.dark-mode body :is(.badge-success, .alert-success) { background: #103b32; color: #b8f4d7; border-color: #427c66; }
+  html.dark-mode body :is(.badge-warning, .alert-warning) { background: #443110; color: #ffe4a6; border-color: #987336; }
+  html.dark-mode body :is(.badge-danger, .alert-danger, .clinical-warning) {
+    background: #401c29;
+    color: #ffe0e3;
+    border-color: #e88b99;
+  }
+  html.dark-mode body :is(.emergency-intake-header, .emergency-action-footer, .clinic-staff-directory-card) {
+    background: var(--emr-surface);
+    color: var(--emr-text);
+  }
+  html.dark-mode body :is(.provisional-note, .selected-patient-summary, .intake-mode-card input:checked + .mode-card-content, .action-toggle input:checked + span) {
+    background: var(--emr-accent-soft);
+    border-color: var(--emr-primary);
+    color: var(--emr-text);
+  }
+  html.dark-mode body .provisional-note.urgent {
+    background: #443110;
+    border-color: #987336;
+    color: #ffe4a6;
+  }
+  html.dark-mode body .provisional-note.urgent span { color: #ffe4a6; }
+  html.dark-mode body .status-step:not(.is-complete) > span {
+    background: var(--emr-surface);
+    border-color: var(--emr-line);
+  }
+  html.dark-mode body :is(.status-step.is-complete > span, .action-toggle input:checked + span i) { color: #102736; }
+  html.dark-mode body .health-timeline-card-heading,
+  html.dark-mode body .prescription-history-card-heading {
+    background: var(--emr-surface-soft);
+    border-color: var(--emr-line);
+    color: var(--emr-text);
+  }
+}
+
+/* Shared workspace controls and clinical forms. */
+.dashboard-wrap :is(a, button, input, select, textarea, summary):focus-visible,
+.patient-form-card :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--emr-primary-dark);
+  outline-offset: 2px;
+}
+.dashboard-wrap :is(.dashboard-panel, .student-update-card) { min-width: 0; }
+.dashboard-wrap :is(.document-filters, .queue-control-actions),
+.patient-edit-heading .document-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.document-filters { margin-bottom: 16px; }
+.dashboard-wrap .table-responsive-shell {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.dashboard-wrap .pagination { flex-wrap: wrap; }
+.prescription-history-grid { align-items: start; }
+.prescription-history-card-heading { gap: 12px; }
+.prescription-history-card-heading .student-status-pill { flex-shrink: 0; }
+
+.identity-review { padding: clamp(16px, 3vw, 24px); }
+.identity-review h1, .patient-edit-heading h1 { font-size: clamp(1.25rem, 3vw, 1.55rem); margin: 0; }
+.identity-review .identity-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.identity-review .identity-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.identity-search .form-group { flex: 1 1 13rem; max-width: 20rem; margin: 0; }
+.identity-match {
+  padding: 16px;
+  background: var(--emr-surface-soft);
+  border: 1px solid var(--emr-line);
+  border-radius: 8px;
+}
+.identity-match dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 8px 12px;
+}
+.identity-match dd { margin: 0; }
+.identity-match form { margin-top: 16px; }
+.identity-match form label { margin-bottom: 12px; }
+.identity-review #registration-address { max-width: 36rem; }
+
+.complaint-workflow-page .complaint-workspace-main > .queue-routing-card { padding: 16px; }
+.complaint-workflow-page .queue-routing-form { align-items: end; }
+.complaint-workflow-page .queue-routing-form :is(.form-control, .btn) { min-height: 44px; }
+.complaint-workflow-page .complaint-workspace-grid > * { margin: 0; }
+.complaint-workflow-page .compact-record-link .emr-status-badge { justify-self: start; align-self: start; width: fit-content; }
+.health-timeline-item { scroll-margin-top: 5rem; }
+.visit-details { margin-bottom: 8px; }
+.visit-details p { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.patient-queue-card .patient-queue-ticket { font-size: 1.45rem; }
+.patient-queue-card .patient-presence-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.patient-queue-card .patient-presence-controls[hidden] { display: none; }
+.patient-presence-controls button { flex: 1 1 8rem; min-height: 44px; }
+
+.patient-form-card .patient-edit-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+.patient-edit-heading p, .patient-edit-heading .document-filters { margin: 0; }
+.patient-form-card .medical-history-nav { background: var(--emr-surface-soft) !important; }
+.patient-form-card .medical-history-tabs .nav-link.active { background: var(--emr-primary-dark) !important; color: var(--emr-surface) !important; }
+.medical-history-content .history-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 0;
+  cursor: pointer;
+}
+.history-option input { width: 18px; height: 18px; flex: 0 0 auto; }
+.patient-form-card .medical-history-content :is(#one, #two) .row { row-gap: 8px; }
+.patient-form-card .medical-history-content :is(#one, #two) .row > .col { min-width: min(100%, 10rem); }
+
+@media (max-width: 767.98px) {
+  .identity-search .form-group { max-width: none; flex-basis: 100%; }
+  .student-status-cards.is-two-card { grid-template-columns: minmax(0, 1fr); }
+  .patient-form-card .medical-history-tabs { flex-wrap: wrap; }
+  .patient-form-card .medical-history-tabs .nav-link { min-width: 0; white-space: normal; }
+}
+
+.complaint-workflow-page .complaint-review-grid.without-assessment { grid-template-columns: minmax(0, 1fr); }
+.identity-review .alert { overflow-wrap: anywhere; }
+.identity-review .identity-match .dashboard-panel-header { padding-inline: 0; flex-wrap: wrap; gap: 8px; }
+body :is(.btn-primary, .btn-info) {
+  background: #216784 !important;
+  border-color: #216784 !important;
+}
+body :is(.btn-primary, .btn-info):is(:hover, :focus-visible) {
+  background: #174d65 !important;
+  border-color: #174d65 !important;
+}
+body .btn-success {
+  background: #146849 !important;
+  border-color: #146849 !important;
+}
+body .btn-success:is(:hover, :focus-visible) {
+  background: #0f5139 !important;
+  border-color: #0f5139 !important;
+}
+html.dark-mode body :is(.btn-primary, .btn-info) { border-color: var(--emr-primary) !important; }
+html.dark-mode body .btn-success { border-color: #59bc91 !important; }
+html.dark-mode .emr-navbar .navbar-toggler-icon { filter: invert(1); }
+
+.assessment-summary-card > .clinical-warning { margin: 12px 16px; }

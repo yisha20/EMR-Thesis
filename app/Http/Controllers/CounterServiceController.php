@@ -19,6 +19,8 @@ class CounterServiceController extends Controller
             abort_unless($queue->queue_type === 'counter', 422, 'Only a counter queue can start counter service.');
             abort_unless(in_array($queue->status, ['waiting', 'called'], true), 422,
                 'This counter service cannot be started.');
+            abort_unless($queue->complaint()->whereHas('patient', fn ($patient) => $patient->where('status', 'Active'))->exists(),
+                422, 'An active patient profile is required to start service.');
             $queues->transition($queue, 'serving', $request->user()->id, 'Counter service started.');
             $queue->complaint->update(['status' => 'Counter Service']);
             ActivityLogger::log('started counter service', $queue->ticket_number);

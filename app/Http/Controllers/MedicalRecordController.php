@@ -55,8 +55,8 @@ class MedicalRecordController extends Controller
 
 	public function edit($id)
 	{
-        $this->authorizeClinicalMutation();
 		$medicalRecord = MedicalRecord::findOrFail($id);
+        abort_unless($medicalRecord->canEditBy(auth()->user()), 403);
 		
 		return view('medicalreport.edit', [
 			'patient' => $medicalRecord->patient,
@@ -105,23 +105,29 @@ class MedicalRecordController extends Controller
         $this->authorizeClinicalMutation();
 
         $data = $this->validatedRecordData($request);
+        if ($request->user()->role->name === 'Doctor') {
+            abort_unless(Consultation::where('patient_id', $data['patient_id'] ?? null)
+                ->where('doctor_id', $request->user()->id)->exists(), 403);
+        }
         $data['file'] = $this->storeAttachment($request);
         $data['created_by'] = $request->user()->id;
         $data['attending_staff_id'] = $request->user()->id;
 
 		$medicalRecord = MedicalRecord::create($data);
-		ActivityLogger::log('added consultation (' . optional($medicalRecord->patient)->first_name . ' ' . optional($medicalRecord->patient)->last_name . ')');
+		ActivityLogger::log('added medical record #' . $medicalRecord->id);
 		
 		return redirect()->back()->with('success', 'A new medical record was added.');
 	}
 
 	public function update(Request $request, $id)
 	{
-        $this->authorizeClinicalMutation();
-
 		$medicalRecord = MedicalRecord::findOrFail($id);
+        abort_unless($medicalRecord->canEditBy($request->user()), 403);
 
         $data = $this->validatedRecordData($request);
+        if ($request->user()->role->name === 'Doctor') {
+            unset($data['patient_id']);
+        }
         $filePath = $this->storeAttachment($request);
         if ($filePath) {
             $data['file'] = $filePath;
@@ -129,7 +135,7 @@ class MedicalRecordController extends Controller
         $data['attending_staff_id'] = $request->user()->id;
 
 		$medicalRecord->update($data);
-		ActivityLogger::log('updated consultation (' . optional($medicalRecord->patient)->first_name . ' ' . optional($medicalRecord->patient)->last_name . ')');
+		ActivityLogger::log('updated medical record #' . $medicalRecord->id);
 		
 		return redirect()->back()->with('success', 'A medical record was updated.');
 	}
@@ -145,7 +151,7 @@ class MedicalRecordController extends Controller
 
         $medicalRecord = MedicalRecord::findOrFail($id);
         $medicalRecord->delete();
-        ActivityLogger::log('archived consultation (' . optional($medicalRecord->patient)->first_name . ' ' . optional($medicalRecord->patient)->last_name . ')');
+        ActivityLogger::log('archived medical record #' . $medicalRecord->id);
 
         return redirect()->route('medical-records.index')->with('success', 'Medical record archived.');
     }
@@ -180,14 +186,34 @@ class MedicalRecordController extends Controller
         ]);
     }
 
+    public function attachment(Request $request, MedicalRecord $medicalRecord)
+    {
+        $user = $request->user();
+        $role = optional($user->role)->name;
+        if ($role === 'Doctor') {
+            abort_unless($medicalRecord->canEditBy($user) || Consultation::where('patient_id', $medicalRecord->patient_id)
+                ->where('doctor_id', $user->id)->exists(), 403);
+        } elseif (in_array($role, ['Student', 'Patient'], true)) {
+            $account = $user->patientAccount;
+            abort_unless($medicalRecord->patient_id && ($account
+                ? (int) $account->patient_id === (int) $medicalRecord->patient_id
+                : optional($user->student)->student_id_number && optional($medicalRecord->patient)->id_number === $user->student->student_id_number), 403);
+        } else {
+            abort_unless(in_array($role, ['Administrator', 'Nurse', 'Staff'], true), 403);
+        }
+
+        return app(\App\Services\ClinicalAttachments::class)->download($medicalRecord->file, 'clinical-records');
+    }
+
     private function storeAttachment(Request $request)
     {
         if (!$request->hasFile('file') || !$request->file('file')->isValid()) {
             return null;
         }
 
-        $path = Storage::disk('public')->putFile('files', new File($request->file('file')), 'public');
+        $path = Storage::disk('local')->putFile('clinical-records', new File($request->file('file')));
+        abort_unless($path, 503, 'The attachment could not be saved.');
 
-        return Storage::url($path);
+        return $path;
     }
 }

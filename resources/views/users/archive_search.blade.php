@@ -65,11 +65,11 @@
                   <td>{{ $user->username }}</td>
                   <td>{{ $user->first_name }} {{ $user->middle_name }} {{ $user->last_name }}</td>
                   <td>{{ $user->email }}</td>
-                  <td class="action-cell">
+                  <td class="action-cell"><form id="restore-user-{{ $user->id }}" action="{{ route('users.restore', $user->id) }}" method="post">@csrf</form>
                     <form action="{{ route('users.delete', $user->id) }}" method="post" class="table-action-group">
                       @csrf
                       @method('DELETE')
-                      <a href="{{ route('users.restore', $user->id) }}" class="table-action-button" title="Restore User"><i class="fa fa-refresh" aria-hidden="true"></i></a>
+                      <button type="submit" form="restore-user-{{ $user->id }}" class="table-action-button" title="Restore User"><i class="fa fa-refresh" aria-hidden="true"></i></button>
                       <button type="submit" class="table-action-button table-action-danger btn" title="Delete User" data-confirm="Permanently delete {{ $user->fullName() }}? This cannot be undone." data-confirm-title="Delete user">
                         <i class="fa fa-trash" aria-hidden="true"></i>
                       </button>{{--archive nalang daw instead of deleting the files of user--}}

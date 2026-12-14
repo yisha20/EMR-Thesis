@@ -729,9 +729,21 @@ class StudentDigitalIntakeTest extends TestCase
 
         $this->assertSame('2026-06-03 03:30 PM', $record->getDateTimeConsultation());
 
-        $this->actingAs($nurse)
-            ->get(route('medical-records.edit', $record))
-            ->assertStatus(403);
+        $this->actingAs($nurse)->get(route('medical-records.show', $patient))
+            ->assertOk()->assertSee('visit-'.$record->id)->assertSee('Headache')
+            ->assertDontSee(route('medical-records.edit', $record), false);
+        $this->get(route('medical-records.edit', $record))->assertForbidden();
+        $this->put(route('medical-records.update', $record), [])->assertForbidden();
+
+        $doctor = $this->createStaffUser('Doctor', 'doctor-medical-record-edit@example.test');
+        $this->actingAs($doctor)->get(route('medical-records.edit', $record))->assertForbidden();
+        $this->put(route('medical-records.update', $record), [])->assertForbidden();
+        $record->update(['created_by' => $doctor->id]);
+        $this->get(route('medical-records.edit', $record))->assertOk();
+        $record->update(['consultation_status' => 'Completed']);
+        $this->get(route('medical-records.edit', $record))->assertForbidden();
+        $admin = $this->createStaffUser('Administrator', 'admin-medical-record-edit@example.test');
+        $this->actingAs($admin)->get(route('medical-records.edit', $record))->assertOk();
     }
 
     public function test_nurse_dashboard_replaces_registered_users_with_student_queue()

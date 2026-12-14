@@ -1,9 +1,9 @@
-<aside class="dashboard-panel complaint-history-card">
+<aside class="dashboard-panel complaint-patient-record">
     @php
         $linkedPatient = $complaint->patient ?: $patient;
     @endphp
     <div class="dashboard-panel-header">
-        <div><p class="eyebrow">Medical history</p><h2>EMR Connection</h2></div>
+        <div><p class="eyebrow">Medical history</p><h2>Patient Record</h2></div>
     </div>
     <div class="record-link-panel compact-record-link">
         @if ($linkedPatient)
@@ -20,15 +20,21 @@
             <strong>{{ $patient->first_name }} {{ $patient->last_name }}</strong>
             <span class="text-muted">{{ $patient->id_number }}</span>
         @else
-            @include('includes.empty-state', ['title' => 'Patient will be created automatically.', 'message' => 'The student profile is copied when clinic staff takes action.', 'icon' => 'fa-folder-open-o'])
+            @include('includes.empty-state', ['title' => 'Patient profile is unlinked.', 'message' => 'Review the complaint or link the patient profile before queue routing.', 'icon' => 'fa-folder-open-o'])
+        @endif
+        @if (!$complaint->patient && $canTriage)
+            <form method="POST" action="{{ route('student-complaints.create-patient', $complaint) }}">
+                @csrf
+                <button type="submit" class="btn btn-primary" data-submit-loading="Linking…">Link Patient Profile</button>
+            </form>
         @endif
     </div>
 
     <div class="previous-visits-panel">
         <strong>Previous Visits</strong>
         @forelse ($previousRecords as $record)
-            <a href="{{ route('medical-records.edit', $record) }}" class="previous-visit-item">
-                <time>{{ optional($record->date_of_consultation)->format('M j') ?: 'No date' }}</time>
+            <a href="{{ route('medical-records.show', $record->patient_id) . '#visit-' . $record->id }}" class="previous-visit-item">
+                <time>{{ optional($record->date_of_consultation)->format('M j, Y') ?: 'No date' }}</time>
                 <span>{{ $record->chief_complaint ?: $record->record_type ?: 'Medical record' }}</span>
             </a>
         @empty

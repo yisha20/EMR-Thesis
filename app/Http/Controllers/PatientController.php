@@ -322,7 +322,12 @@ class PatientController extends Controller
                 ->first()
             : null;
          
-        return view('patients.show', compact('patient', 'latestAssessment'));
+        $reconciledSources = in_array(optional($request->user()->role)->name, ['Administrator', 'Nurse'], true)
+            ? Patient::whereIn('id', \Illuminate\Support\Facades\DB::table('patient_merge_logs')
+                ->where('target_patient_id', $patient->id)->select('source_patient_id'))->get()
+            : collect();
+
+        return view('patients.show', compact('patient', 'latestAssessment', 'reconciledSources'));
     }
 
     private function normalizeHealthExaminationRecord(Patient $patient)
@@ -490,10 +495,16 @@ class PatientController extends Controller
         $socialHistory = $patient->getSocialHistory();
         $physicalExamination = $patient->getPhysicalExamination();
 
+        $assessment = optional($patient->patientAccount)->latestAssessment;
+        if ($assessment && !$assessment->submitted_at) {
+            $assessment = null;
+        }
+
         return view('patients.edit', compact(
             'patient',
             'socialHistory',
-            'physicalExamination'
+            'physicalExamination',
+            'assessment'
         ));
     }
 
@@ -655,6 +666,7 @@ class PatientController extends Controller
             'family_history_others' => $request->family_history_others,
             'past_medical_history' => array_merge(
                 $this->healthRecordDefaults()['past_medical_history'],
+                array_intersect_key($existingHealthData['past_medical_history'], array_flip(['last_menstrual_period', 'menstrual_pattern'])),
                 $pastMedicalHistory
             ),
             'family_history' => array_merge(

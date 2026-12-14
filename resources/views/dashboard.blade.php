@@ -122,7 +122,9 @@
                         <p class="eyebrow">Audit trail</p>
                         <h2>Recent Activity</h2>
                     </div>
-                    <a href="{{ route('activity.logs') }}">View all</a>
+                    @if ($roleName === 'Administrator')
+                        <a href="{{ route('activity.logs') }}">View all</a>
+                    @endif
                 </div>
 
                 @include('dashboard.partials.activity-timeline', ['logs' => $recentActivityLogs])

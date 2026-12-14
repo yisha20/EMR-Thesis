@@ -25,6 +25,11 @@ class ClinicQueueController extends Controller
         abort_unless($complaint->status === 'Reviewed' || $complaint->queues()->whereIn('status',['waiting','called','serving'])->exists(), 422, 'The complaint must be reviewed before queue routing.');
         $queue=DB::transaction(function()use($request,$complaint,$service,$data){
             $complaint=StudentComplaint::whereKey($complaint->id)->lockForUpdate()->firstOrFail();
+            if ($data['queue_type'] === 'counter' && !$complaint->patient()->where('status', 'Active')->exists()) {
+                throw ValidationException::withMessages([
+                    'queue_type' => 'Link an active patient profile before adding this complaint to the Counter Queue.',
+                ]);
+            }
             $consultation=$complaint->consultation;
             $doctor = null;
             if ($data['queue_type'] === 'consultation') {
@@ -211,14 +216,23 @@ class ClinicQueueController extends Controller
         $queue=ClinicQueue::whereIn('patient_account_id',$account->accessibleAccountIds())
             ->whereIn('status',['waiting','called','serving'])->latest('id')->first();
         if(!$queue)return response()->json(['queue'=>null])->header('Cache-Control','no-store, no-cache, must-revalidate');
-        $rank=['urgent'=>1,'high'=>2,'moderate'=>3,'low'=>4,'unassigned'=>5];
-        $ahead=ClinicQueue::where('queue_date',$queue->queue_date)->where('queue_type',$queue->queue_type)->where('status','waiting')
-            ->get()->filter(function($q)use($queue,$rank){return $rank[$q->priority]<$rank[$queue->priority]||($q->priority===$queue->priority&&$q->position<$queue->position);})->count();
-        $now=ClinicQueue::where('queue_date',$queue->queue_date)->where('queue_type',$queue->queue_type)->whereIn('status',['called','serving'])->orderByDesc('called_at')->value('ticket_number');
-        app(ClinicNotificationService::class)->positionNotifications(app(ClinicQueueService::class));
+        $lane = ClinicQueue::forActivePatient()->where('queue_date', $queue->queue_date)
+            ->where('queue_type', $queue->queue_type);
+        $nowServing = (clone $lane)->where('status', 'serving')->orderByDesc('serving_started_at')->value('ticket_number');
+        $rank = ['urgent' => 1, 'high' => 2, 'moderate' => 3, 'low' => 4, 'unassigned' => 5];
+        $ahead = (clone $lane)->where('status', 'waiting')->get()->filter(function ($entry) use ($queue, $rank) {
+            return ($rank[$entry->priority] ?? 5) < ($rank[$queue->priority] ?? 5)
+                || ($entry->priority === $queue->priority
+                    && [$entry->created_at->timestamp, $entry->id] < [$queue->created_at->timestamp, $queue->id]);
+        })->count();
+        $service = app(ClinicQueueService::class);
+        $next = $queue->status === 'waiting' && $queue->queue_date->isToday()
+            && !(clone $lane)->where('status', 'called')->exists()
+            && optional($service->nextCandidate($queue->queue_date->toDateString(), $queue->queue_type))->id === $queue->id;
+        app(ClinicNotificationService::class)->positionNotifications($service);
         return response()->json(['queue'=>['id'=>$queue->id,'ticket'=>$queue->ticket_number,'type'=>$queue->queue_type,
             'status'=>$queue->status,'presence_status'=>$queue->presence_status,'patients_ahead'=>$ahead,
-            'now_serving'=>$now,'is_nearly_next'=>$ahead===1,'is_next'=>$ahead===0,
+            'now_serving'=>$nowServing,'is_nearly_next'=>$queue->status === 'waiting' && $ahead === 1,'is_next'=>$next,
             'acknowledged'=>(bool)$queue->patient_acknowledged_at,'updated_at'=>$queue->updated_at->toIso8601String()]])
             ->header('Cache-Control','no-store, no-cache, must-revalidate');
     }

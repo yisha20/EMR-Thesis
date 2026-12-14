@@ -56,13 +56,13 @@
                 	<td>{{ $patient->middle_name }}</td>
                   <td>{{ optional($patient->deleted_at)->format('M j, Y g:i A') }}</td>
                   <td>{{ optional($patient->archivedBy)->fullName() ?: 'Unknown' }}</td>
-                  <td class="action-cell">
+                  <td class="action-cell"><form id="restore-patient-{{ $patient->id }}" action="{{ route('patients.restore', $patient->id) }}" method="post">@csrf</form>
                   <form action="{{ route('patients.delete', $patient->id) }}" class="table-action-group" onsubmit="return false;" method="post">
     @csrf
     @method('DELETE')
-    @if(optional(auth()->user()->role)->name==='Administrator')<a href="{{ route('patients.restore', $patient->id) }}" class="table-action-button" data-toggle="tooltip" data-placement="top" title="Restore patient" aria-label="Restore patient" data-confirm="Restore {{ $patient->first_name }} {{ $patient->last_name }}?" data-confirm-title="Restore patient">
+    @if(optional(auth()->user()->role)->name==='Administrator')<button type="submit" form="restore-patient-{{ $patient->id }}" class="table-action-button" data-toggle="tooltip" data-placement="top" title="Restore patient" aria-label="Restore patient" data-confirm="Restore {{ $patient->first_name }} {{ $patient->last_name }}?" data-confirm-title="Restore patient" data-confirm-form="restore-patient-{{ $patient->id }}">
         <i class="fa fa-refresh" aria-hidden="true"></i>
-    </a>@else<span class="badge badge-secondary">ARCHIVED · Read only</span>@endif
+    </button>@else<span class="badge badge-secondary">ARCHIVED · Read only</span>@endif
 
     <!-- Disabled Delete Button -->
     <button type="button" class="btn table-action-button" disabled title="Delete disabled">

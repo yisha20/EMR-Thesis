@@ -48,11 +48,11 @@
                 <td class="truncate-cell" title="{{ $service->description }}">{{ $service->description }}</td>
                 <td>{{ optional($service->deleted_at)->format('M j, Y g:i A') }}</td>
                 <td>{{ optional($service->archivedBy)->fullName() ?: 'Unknown' }}</td>
-                <td class="action-cell">
+                <td class="action-cell"><form id="restore-service-{{ $service->id }}" action="{{ route('services.restore', $service->id) }}" method="post">@csrf</form>
                   <form action="{{ route('services.delete', $service->id) }}" method="post" class="table-action-group">
                     @csrf
                     @method('DELETE')
-                    <a href="{{ route('services.restore', $service->id) }}" class="table-action-button" title="Restore service" aria-label="Restore service" data-toggle="tooltip" data-confirm="Restore {{ $service->name }}?" data-confirm-title="Restore service"><i class="fa fa-refresh" aria-hidden="true"></i></a>
+                    <button type="submit" form="restore-service-{{ $service->id }}" class="table-action-button" title="Restore service" aria-label="Restore service" data-toggle="tooltip" data-confirm="Restore {{ $service->name }}?" data-confirm-title="Restore service" data-confirm-form="restore-service-{{ $service->id }}"><i class="fa fa-refresh" aria-hidden="true"></i></button>
                     <button type="submit" class="table-action-button table-action-danger btn" title="Delete service" aria-label="Delete service" data-toggle="tooltip" data-confirm="Permanently delete {{ $service->name }}? This cannot be undone." data-confirm-title="Delete service">
                         <i class="fa fa-trash" aria-hidden="true"></i>
                     </button>

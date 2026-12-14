@@ -107,6 +107,11 @@ class Patient extends Model
     public function dentalReferrals(){return $this->hasMany(DentalReferral::class);}
     public function medicalCertificates(){return $this->hasMany(MedicalCertificate::class);}
     public function patientAccount(){return $this->hasOne(PatientAccount::class);}
+
+    public function isUnidentifiedEmergency(): bool
+    {
+        return $this->profile_status === 'provisional' && !empty($this->temporary_identifier);
+    }
 	
 	/**
 	 * This patient has a health examination record.

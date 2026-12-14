@@ -16,7 +16,7 @@
                 : ($record->attending_physician ?: optional($record->attendingStaff)->fullName()));
             $recordDate = $record->date_of_consultation ?: $record->created_at;
         @endphp
-        <article class="health-timeline-item">
+        <article class="health-timeline-item" id="visit-{{ $record->id }}">
             <div class="health-timeline-date">
                 <strong>{{ optional($recordDate)->format('M j, Y') ?: 'Date not set' }}</strong>
                 <span>{{ $record->time_of_consultation ? \Carbon\Carbon::parse($record->time_of_consultation)->format('g:i A') : '' }}</span>
@@ -34,10 +34,20 @@
                     <div><dt>{{ $isCounter ? 'Handled By' : 'Doctor' }}</dt><dd>{{ $handledBy ?: 'Not assigned' }}</dd></div>
                     @if (!$isCounter && !$isPrescription && $record->medication_taken)<div><dt>Prescription</dt><dd>{{ $record->medication_taken }}</dd></div>@endif
                 </dl>
+                @if (empty($studentView) && !$record->student_complaint_id && ($record->description || $record->recommendation))
+                    <details class="visit-details">
+                        <summary>Visit notes</summary>
+                        @if ($record->description)<p>{{ $record->description }}</p>@endif
+                        @if ($record->recommendation)<p>{{ $record->recommendation }}</p>@endif
+                    </details>
+                @endif
                 <div class="health-timeline-actions">
                     @if ($isPrescription && $record->prescription)
-                        @php $panelId = 'timeline-prescription-' . $record->prescription->id; @endphp
-                        <button type="button" class="btn btn-primary btn-sm" data-prescription-toggle="{{ $panelId }}" aria-expanded="false" aria-controls="{{ $panelId }}"><i class="fa fa-eye"></i> View Prescription</button>
+                        @php
+                            $panelId = 'timeline-prescription-' . $record->prescription->id;
+                            $previewLabel = $record->prescription->prescription_type === 'Medical Certificate' ? 'Medical Certificate' : 'Prescription';
+                        @endphp
+                        <button type="button" class="btn btn-primary btn-sm" data-prescription-toggle="{{ $panelId }}" aria-expanded="false" aria-controls="{{ $panelId }}"><i class="fa fa-eye"></i> View {{ $previewLabel }}</button>
                         @if (empty($studentView))
                             <button type="button" class="btn btn-light btn-sm" data-prescription-print="{{ $panelId }}"><i class="fa fa-print"></i> Print</button>
                             <a href="{{ route('prescriptions.download', $record->prescription) }}" class="btn btn-light btn-sm"><i class="fa fa-download"></i> PDF</a>
@@ -46,13 +56,13 @@
                         <a href="{{ route('student.complaints.show', $record->student_complaint_id) }}" class="btn btn-light btn-sm">View Details</a>
                     @elseif ($record->student_complaint_id)
                         <a href="{{ route('student-complaints.show', $record->student_complaint_id) }}" class="btn btn-light btn-sm">View Workflow Details</a>
-                    @elseif (!$isCounter)
-                        <a href="{{ route('medical-records.edit', $record) }}" class="btn btn-light btn-sm">View Details</a>
+                    @elseif (empty($studentView) && !$isCounter && $record->canEditBy(auth()->user()))
+                        <a href="{{ route('medical-records.edit', $record) }}" class="btn btn-light btn-sm">Edit Record</a>
                     @endif
-                    @if ($record->file)<a href="{{ $record->file }}" target="_blank" rel="noopener" class="btn btn-light btn-sm"><i class="fa fa-paperclip"></i> Attachment</a>@endif
+                    @if ($record->file)<a href="{{ route('medical-records.attachment', $record) }}" target="_blank" rel="noopener" class="btn btn-light btn-sm"><i class="fa fa-paperclip"></i> Attachment</a>@endif
                 </div>
                 @if ($isPrescription && $record->prescription)
-                    @include('prescriptions.inline-panel', ['prescription' => $record->prescription, 'panelId' => $panelId, 'canExport' => empty($studentView)])
+                    @include('prescriptions.inline-panel', ['prescription' => $record->prescription, 'panelId' => $panelId, 'previewLabel' => $previewLabel, 'canExport' => empty($studentView)])
                 @endif
             </div>
         </article>

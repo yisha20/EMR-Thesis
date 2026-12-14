@@ -44,6 +44,19 @@ class MedicalRecord extends Model
         return $this->belongsTo('App\Patient');
     }
 
+    public function canEditBy(User $user): bool
+    {
+        $role = optional($user->role)->name;
+        if ($role === 'Administrator') {
+            return true;
+        }
+
+        return $role === 'Doctor' && (int) $this->created_by === (int) $user->id
+            && !$this->student_complaint_id && !$this->consultation_id && !$this->counter_service_id
+            && !$this->emergency_encounter_id && !$this->prescription_id
+            && !in_array($this->consultation_status, ['Completed', 'Counter Resolved'], true);
+    }
+
     /**
      * A medical record belongs to a service.
      * 

@@ -60,8 +60,8 @@ if ($sidebarRoleName === 'Administrator') {
             <a class="sidebar-tooltip-trigger {{ request()->routeIs('student.medical-history') ? 'active' : '' }}" href="{{ route('student.medical-history') }}" data-toggle="tooltip" data-placement="right" data-container="body" title="Health History" aria-label="Health History">
                 <i class="fa fa-heartbeat"></i><span>My Health Record</span>
             </a>
-            <a class="sidebar-tooltip-trigger {{ request()->routeIs('student.prescriptions.*') ? 'active' : '' }}" href="{{ route('student.prescriptions.index') }}" data-toggle="tooltip" data-placement="right" data-container="body" title="My Prescriptions" aria-label="My Prescriptions">
-                <i class="fa fa-medkit"></i><span>My Prescriptions</span>
+            <a class="sidebar-tooltip-trigger {{ request()->routeIs('student.prescriptions.*') ? 'active' : '' }}" href="{{ route('student.prescriptions.index') }}" data-toggle="tooltip" data-placement="right" data-container="body" title="Medical Documents" aria-label="Medical Documents">
+                <i class="fa fa-medkit"></i><span>Medical Documents</span>
             </a>
             @if(optional($auth->patientAccount)->patient_type !== 'dependent')
             @if(optional(auth()->user()->patientAccount)->patient_type === 'faculty')<a class="sidebar-tooltip-trigger {{ request()->routeIs('patient.dependents.*') ? 'active' : '' }}" href="{{ route('patient.dependents.index') }}" data-toggle="tooltip" data-placement="right" data-container="body" title="My Dependents" aria-label="My Dependents">
@@ -166,10 +166,14 @@ if ($sidebarRoleName === 'Administrator') {
       $('.sidebar-tooltip-trigger').tooltip(isCollapsed ? 'enable' : 'disable');
     }
 
-    function setThemeMode(isDark) {
+    function setThemeMode(isDark, persist) {
       const themeButton = document.querySelector(".theme-toggle");
-      document.body.classList.toggle("dark-mode", isDark);
-      localStorage.setItem("emr-theme", isDark ? "dark" : "light");
+      document.documentElement.classList.toggle("dark-mode", isDark);
+      if (persist) {
+        try {
+          localStorage.setItem("emr-theme", isDark ? "dark" : "light");
+        } catch (error) {}
+      }
 
       if (themeButton) {
         themeButton.classList.toggle("is-active", isDark);
@@ -178,10 +182,13 @@ if ($sidebarRoleName === 'Administrator') {
     }
 
     function toggleThemeMode(button) {
-      setThemeMode(!button.classList.contains("is-active"));
+      setThemeMode(!button.classList.contains("is-active"), true);
     }
 
-    setThemeMode(localStorage.getItem("emr-theme") === "dark");
+    setThemeMode(document.documentElement.classList.contains("dark-mode"));
+    window.addEventListener("storage", function (event) {
+      if (event.key === "emr-theme") setThemeMode(event.newValue === "dark");
+    });
     syncSidebarToggle();
     
     </script>

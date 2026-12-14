@@ -53,11 +53,11 @@
                   <td>{{ $patient->last_name }}</td>
                   <td>{{ $patient->first_name }}</td>
                   <td>{{ $patient->middle_name }}</td>
-                  <td class="action-cell">
+                  <td class="action-cell"><form id="restore-patient-{{ $patient->id }}" action="{{ route('patients.restore', $patient->id) }}" method="post">@csrf</form>
                     <form action="{{ route('patients.delete', $patient->id) }}" class="table-action-group" method="post">
                       @csrf
                       @method('DELETE')
-                      <a href="{{ route('patients.restore', $patient->id) }}" class="table-action-button" data-toggle="tooltip" data-placement="top" title="Restore"><i class="fa fa-refresh" aria-hidden="true"></i></a>
+                      <button type="submit" form="restore-patient-{{ $patient->id }}" class="table-action-button" data-toggle="tooltip" data-placement="top" title="Restore"><i class="fa fa-refresh" aria-hidden="true"></i></button>
                       <button type="submit" class="btn table-action-button" data-toggle="tooltip" data-placement="top" title="Delete" data-confirm="Permanently delete {{ $patient->first_name }} {{ $patient->last_name }}? This cannot be undone." data-confirm-title="Delete patient">
                         <i class="fa fa-trash" aria-hidden="true"></i>
                       </button>{{--archive nalang daw instead of deleting the files of patient--}}

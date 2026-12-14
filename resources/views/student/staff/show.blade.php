@@ -14,22 +14,36 @@
             ->sortByDesc('date_of_consultation')
             ->take(5)
         : collect();
-    $statusLogNames = $complaint->statusLogs->pluck('to_status')->all();
-    $hasPatientLink = (bool) $complaint->patient;
-    $hasForwarded = $complaint->consultation || in_array($complaint->status, ['Forwarded', 'In Consultation', 'Completed'], true);
+    $statusLogNames = $complaint->statusLogs->pluck('to_status');
+    $counterQueues = $complaint->queues->where('queue_type', 'counter');
+    $servingAtCounter = $complaint->status === 'Counter Service';
+    $waitingAtCounter = $counterQueues->whereIn('status', ['waiting', 'called'])->isNotEmpty();
+    $status = $complaint->status;
+    $throughCounter = $status === 'Counter Resolved' || $statusLogNames->contains('Counter Resolved');
+    $hasForwarded = (bool) optional($complaint->consultation)->forwarded_at || $statusLogNames->intersect(['Forwarded', 'In Consultation'])->isNotEmpty()
+        || in_array($status, ['Forwarded', 'In Consultation'], true);
+    $hasStartedConsultation = optional($complaint->consultation)->started_at || $complaint->consultation_started_at
+        || $statusLogNames->contains('In Consultation') || $status === 'In Consultation';
     $timelineSteps = [
-        ['label' => 'Complaint Submitted', 'done' => true, 'current' => $complaint->status === 'Pending'],
-        ['label' => 'Reviewed', 'done' => (bool) $complaint->reviewed_at || in_array('Reviewed', $statusLogNames, true) || $complaint->status !== 'Pending', 'current' => $complaint->status === 'Reviewed'],
-        ['label' => 'Patient Linked', 'done' => $hasPatientLink, 'current' => !$hasPatientLink && $complaint->status === 'Reviewed'],
+        ['label' => 'Complaint Submitted', 'done' => true, 'current' => $status === 'Pending'],
+        ['label' => 'Reviewed', 'done' => (bool) $complaint->reviewed_at || $statusLogNames->contains('Reviewed') || $status === 'Reviewed', 'current' => $status === 'Reviewed'],
+        ['label' => 'Patient Linked', 'done' => (bool) $complaint->patient, 'current' => false],
     ];
 
-    if ($complaint->counterService || $complaint->status === 'Counter Resolved') {
-        $timelineSteps[] = ['label' => 'Counter Resolved', 'done' => true, 'current' => $complaint->status === 'Counter Resolved'];
-    } else {
-        $timelineSteps[] = ['label' => 'Forwarded to Doctor', 'done' => $hasForwarded, 'current' => $complaint->status === 'Forwarded'];
-        $timelineSteps[] = ['label' => 'In Consultation', 'done' => in_array($complaint->status, ['In Consultation', 'Completed'], true), 'current' => $complaint->status === 'In Consultation'];
-        $timelineSteps[] = ['label' => 'Completed', 'done' => $complaint->status === 'Completed', 'current' => $complaint->status === 'Completed'];
+    if ($counterQueues->isNotEmpty()) {
+        $timelineSteps[] = ['label' => 'Counter Queue Assigned', 'done' => true, 'current' => $waitingAtCounter];
     }
+    if ($servingAtCounter || $counterQueues->contains('serving_started_at', '!=', null)) {
+        $timelineSteps[] = ['label' => 'Counter Service Started', 'done' => true, 'current' => $servingAtCounter];
+    }
+    if ($hasForwarded) {
+        $timelineSteps[] = ['label' => 'Forwarded to Doctor', 'done' => true, 'current' => $status === 'Forwarded'];
+        $timelineSteps[] = ['label' => 'In Consultation', 'done' => (bool) $hasStartedConsultation, 'current' => $status === 'In Consultation'];
+    }
+    if ($throughCounter) {
+        $timelineSteps[] = ['label' => 'Counter Resolved', 'done' => true, 'current' => $status === 'Counter Resolved'];
+    }
+    $timelineSteps[] = ['label' => 'Completed', 'done' => $isResolved, 'current' => $status === 'Completed'];
     $selectedAction = old('remedy_given') || old('outcome')
         ? 'counter'
         : (old('service_needed') || old('priority') || old('nurse_notes') ? 'consultation' : null);
@@ -40,6 +54,10 @@
     $shouldOpenIssuedPrescription = $issuedPrescription && (int) $openPrescriptionId === (int) $issuedPrescription->id;
     $shouldPrintIssuedPrescription = $issuedPrescription && (int) $printPrescriptionId === (int) $issuedPrescription->id;
     $healthSummary = optional($complaint->patientAccount)->latestAssessment;
+    $isDental = collect(explode(',', strtolower((string) $complaint->complaint_category)))
+        ->map(function ($category) { return trim($category); })->intersect(['dental', 'dental services', 'dental consultation'])->isNotEmpty();
+    $criticalDentalFlags = array_intersect((array) data_get($complaint->intake_details, 'dental_flags', []),
+        ['facial_swelling', 'severe_bleeding', 'difficulty_breathing', 'difficulty_swallowing', 'trauma', 'fever', 'uncontrolled_pain']);
     $medicalCertificate = $complaint->consultation
         ? $complaint->consultation->medicalCertificates()->whereIn('status', ['draft', 'issued'])->latest('id')->first()
         : null;
@@ -57,18 +75,13 @@
                 <span>{{ $complaint->student_id_number }}</span>
             </div>
             <div class="complaint-review-meta">
-                <span>{{ $complaint->complaint_category ?: 'Uncategorized' }}</span>
+
                 <span class="urgency-badge urgency-{{ strtolower($complaint->triage_priority) }}">{{ $isDoctorReview && $complaint->consultation ? $complaint->consultation->priority : ucfirst($complaint->triage_priority) }}</span>
                 <span class="complaint-status status-{{ \Illuminate\Support\Str::slug($complaint->status) }}">{{ $complaint->status }}</span>
                 <span>Submitted: {{ $complaint->submitted_at->format('M j, Y') }} &bull; {{ $complaint->submitted_at->format('g:i A') }}</span>
             </div>
         </div>
 
-        @foreach($complaint->queues()->whereIn('status',['waiting','called','serving'])->get() as $queue)
-        <div class="card card-body mb-3"><div class="d-flex flex-wrap justify-content-between align-items-center"><div><h3>{{ ucfirst($queue->queue_type) }} Queue · {{ $queue->ticket_number }}</h3><span class="badge badge-info">{{ ucfirst($queue->status) }}</span></div><div class="d-flex flex-wrap">
-            <a href="{{ route('dashboard') }}" class="btn btn-sm btn-outline-primary ml-2">Open Queue Dashboard</a>
-        </div></div></div>
-        @endforeach
         <div class="complaint-header-actions">
             <a href="{{ route('student-complaints.index') }}" class="btn btn-light"><i class="fa fa-arrow-left"></i> Back to Queue</a>
             @if(optional($complaint->consultation)->completed_at && optional($complaint->consultation)->doctor_id === auth()->id())
@@ -171,7 +184,7 @@
 
                             <section class="prescription-module" data-prescription-section>
                                 <div class="prescription-module-header"><div><p class="eyebrow">Optional document</p><h3>Prescription</h3></div><span>Generate a printable PDF when medication, labs, or a certificate is needed.</span></div>
-                                <div class="form-group"><label for="prescription_type">Prescription Type</label><select name="prescription_type" id="prescription_type" class="form-control" data-prescription-type><option value="">No prescription required</option>@foreach (['Medication', 'Laboratory Request', 'Medical Certificate', 'Other'] as $type)<option value="{{ $type }}" {{ old('prescription_type') === $type ? 'selected' : '' }}>{{ $type }}</option>@endforeach</select></div>
+                                <div class="form-group"><label for="prescription_type">Prescription Type</label><select name="prescription_type" id="prescription_type" class="form-control" data-prescription-type><option value="">No prescription required</option>@foreach (['Medication', 'Laboratory Request', 'Other'] as $type)<option value="{{ $type }}" {{ old('prescription_type') === $type ? 'selected' : '' }}>{{ $type }}</option>@endforeach</select></div>
                                 <div class="prescription-medications" data-medication-list data-medication-fields>
                                     <div class="prescription-medications-header"><strong>Medication Rows</strong><button type="button" class="btn btn-light btn-sm" data-add-medication><i class="fa fa-plus"></i> Add Medication</button></div>
                                     @foreach (old('medications', [['medication' => '', 'dosage' => '', 'frequency' => '', 'duration' => '', 'instruction' => '']]) as $index => $medication)
@@ -200,38 +213,23 @@
             </main>
 
             <aside class="doctor-consultation-sidebar">
+                @include('student.staff.partials.assessment-summary')
                 @include('student.staff.partials.history-card', ['complaint' => $complaint, 'matchingPatients' => $matchingPatients, 'patient' => $patient, 'previousRecords' => $previousRecords])
                 @include('student.staff.partials.status-timeline', ['timelineSteps' => $timelineSteps, 'complaint' => $complaint])
             </aside>
         </div>
     @else
-        <div class="complaint-review-grid">
+        <div class="complaint-review-grid {{ $healthSummary ? '' : 'without-assessment' }}">
             @include('student.staff.partials.concern-card', ['complaint' => $complaint])
-            <section class="dashboard-panel assessment-summary-card">
-                <div class="dashboard-panel-header">
-                    <div><p class="eyebrow">Clinical context</p><h2>Health Assessment Summary</h2></div>
-                    @if($healthSummary)<div class="assessment-summary-actions"><a class="btn btn-sm btn-light" href="{{route('patient.assessment.staff',$healthSummary)}}">Open Full Health Assessment</a><a class="btn btn-sm btn-outline-primary" href="{{route('health-assessments.pdf',$healthSummary)}}">Download PDF</a></div>@endif
-                </div>
-                @if($healthSummary)
-                @php($allergyText=$healthSummary->medicalHistories->filter(function($item){return strpos($item->condition,'Allergies') === 0;})->pluck('notes')->filter()->implode(', '))
-                @if($allergyText)<div class="clinical-alert"><strong>Known Allergy Alert</strong><span>{{ $allergyText }}</span></div>@endif
-                <dl class="assessment-summary-list">
-                    <dt>Assessment status</dt><dd>{{str_replace('_',' ',ucfirst($healthSummary->status))}}</dd>
-                    <dt>Assessment date</dt><dd>{{optional($healthSummary->submitted_at)->format('d M Y') ?: 'Not provided'}}</dd>
-                    <dt>Known allergies</dt><dd>{{$allergyText ?: ($healthSummary->medicalHistories->pluck('condition')->contains('Allergies') ? 'Reported' : 'None reported')}}</dd>
-                    <dt>Current medications</dt><dd>{{$healthSummary->medications->pluck('medication')->implode(', ') ?: 'None reported'}}</dd>
-                    <dt>Past medical history</dt><dd>{{$healthSummary->medicalHistories->pluck('condition')->implode(', ') ?: 'None reported'}}</dd>
-                    <dt>Family history</dt><dd>{{$healthSummary->familyHistories->pluck('condition')->implode(', ') ?: 'None reported'}}</dd>
-                    <dt>Social history</dt><dd>Smoking: {{data_get($healthSummary,'social_history.smoking_status','Not reported')}}; Alcohol: {{data_get($healthSummary,'social_history.drinks_alcohol','Not reported')}}</dd>
-                    @if(optional($complaint->patientAccount)->patient_type==='dependent')<dt>Registered dependents</dt><dd>{{optional($complaint->patientAccount)->dependents ? $complaint->patientAccount->dependents->count() : 0}}</dd>@endif
-                    @php($critical=array_intersect((array)data_get($complaint->intake_details,'dental_flags',[]),['facial_swelling','severe_bleeding','difficulty_breathing','difficulty_swallowing','trauma','fever','uncontrolled_pain']))
-                    @if($critical)<div class="alert alert-danger"><strong>Potential urgent dental condition.</strong> Immediate clinical evaluation is recommended. This alert is not a diagnosis.</div>@endif
-                </dl>
-                @else
-                    <p class="text-muted mb-0">No digital health assessment is linked to this patient.</p>
-                @endif
-            </section>
+            @include('student.staff.partials.assessment-summary')
         </div>
+
+        <div class="complaint-workspace-grid">
+            @include('student.staff.partials.history-card', ['complaint' => $complaint, 'matchingPatients' => $matchingPatients, 'patient' => $patient, 'previousRecords' => $previousRecords])
+            @include('student.staff.partials.status-timeline', ['timelineSteps' => $timelineSteps, 'complaint' => $complaint])
+        </div>
+
+        <div class="complaint-workspace-main mt-3">
 
         @if($canTriage && $complaint->status === 'Reviewed')
         <section class="dashboard-panel queue-routing-card">
@@ -241,23 +239,22 @@
                 <div class="form-group"><label for="queue_type">Route to</label><select id="queue_type" name="queue_type" class="form-control"><option value="counter">Counter Service</option><option value="consultation">Doctor Consultation</option></select></div>
                 <div class="form-group"><label for="queue_priority">Staff Triage Priority</label><select id="queue_priority" name="priority" class="form-control">@foreach(['low','moderate','high','urgent'] as $priority)<option value="{{$priority}}">{{ucfirst($priority)}}</option>@endforeach</select></div>
                 <div class="form-group" data-queue-doctor hidden><label for="assigned_doctor_id">Assigned Doctor</label><select id="assigned_doctor_id" name="assigned_doctor_id" class="form-control" disabled required><option value="">Select an available doctor</option>@foreach($availableDoctors as $doctor)<option value="{{ $doctor->id }}">Dr. {{ $doctor->fullName() }} — {{ optional($doctor->doctorProfile)->specialty ?: 'General Medicine' }} — Available — {{ $doctor->waiting_consultations_count }} waiting</option>@endforeach</select></div>
-                <button class="btn btn-primary" data-queue-submit>Add to Counter Queue</button>
+                <button class="btn btn-primary" data-queue-submit data-submit-loading="Routing...">Add to Counter Queue</button>
             </form>
         </section>
         @endif
 
-        @foreach($complaint->queues()->whereIn('status',['waiting','called','serving'])->get() as $queue)
+        @foreach($complaint->queues->whereIn('status',['waiting','called','serving']) as $queue)
         <section class="dashboard-panel active-queue-card">
             <div><p class="eyebrow">{{ucfirst($queue->queue_type)}} queue</p><h2>Queue Number {{$queue->ticket_number}}</h2><span class="badge badge-info">{{ucfirst($queue->status)}}</span></div>
             <div class="queue-control-actions">
+                @if ($canTriage && $queue->queue_type === 'counter' && $complaint->patient && $complaint->patient->status === 'Active' && optional(optional($complaint->patientAccount)->user)->status === 'Active')
+                    <a href="{{ route('counter-services.show', $queue) }}" class="btn btn-sm btn-primary">Open Counter Service</a>
+                @endif
                 <a href="{{ route('dashboard') }}" class="btn btn-sm btn-light">Open Queue Dashboard</a>
             </div>
         </section>
         @endforeach
-
-        <section class="complaint-emr-section">
-            @include('student.staff.partials.history-card', ['complaint' => $complaint, 'matchingPatients' => $matchingPatients, 'patient' => $patient, 'previousRecords' => $previousRecords])
-        </section>
 
         @if ($canTriage && $complaint->status === 'Pending')
             <section class="dashboard-panel workflow-action-panel">
@@ -266,14 +263,14 @@
                     @csrf @method('PATCH')
                     <input type="hidden" name="status" value="Reviewed">
                     <div class="form-group"><label for="review_notes">Review notes</label><textarea name="notes" id="review_notes" rows="3" class="form-control" placeholder="Optional initial assessment"></textarea></div>
-                    <button class="btn btn-primary"><i class="fa fa-check"></i> Mark as Reviewed</button>
+                    <button class="btn btn-primary" data-submit-loading="Saving..."><i class="fa fa-check"></i> Mark as Reviewed</button>
                 </form>
             </section>
         @endif
 
         @if ($canTriage && $complaint->status === 'Reviewed' && !$isResolved)
             <section class="dashboard-panel complaint-decision-panel">
-                <div class="dashboard-panel-header"><div><p class="eyebrow">Choose action</p><h2>What action should I take next?</h2></div></div>
+                <div class="dashboard-panel-header"><div><p class="eyebrow">Choose action</p><h2>Clinical Actions</h2></div></div>
                 <div class="workflow-decision-grid" data-action-chooser>
                     <article class="workflow-decision-card {{ $selectedAction === 'counter' ? 'is-selected' : '' }}">
                         <div><i class="fa fa-medkit"></i><h3>Resolve at Counter</h3><p>For warm compress, basic medication, wound cleaning, BP monitoring, or health advice.</p></div>
@@ -296,7 +293,7 @@
                         <div class="form-group"><label for="quantity">Quantity, if applicable</label><input name="quantity" id="quantity" class="form-control" value="{{ old('quantity') }}"></div>
                         <div class="form-group"><label for="outcome">Outcome</label><select name="outcome" id="outcome" class="form-control" required>@foreach (['Resolved', 'Advised to return if symptoms persist', 'Referred for consultation'] as $outcome)<option value="{{ $outcome }}" {{ old('outcome', 'Resolved') === $outcome ? 'selected' : '' }}>{{ $outcome }}</option>@endforeach</select></div>
                         <div class="form-group form-group-wide"><label for="counter_notes">Notes</label><textarea name="notes" id="counter_notes" rows="3" class="form-control">{{ old('notes') }}</textarea></div>
-                        <button class="btn btn-primary"><i class="fa fa-medkit"></i> Save Counter Remedy</button>
+                        <button class="btn btn-primary" data-submit-loading="Saving..."><i class="fa fa-medkit"></i> Save Counter Remedy</button>
                     </form>
                 </article>
 
@@ -308,13 +305,12 @@
                         <div class="form-group"><label for="priority">Staff Triage Priority</label><select name="priority" id="priority" class="form-control @error('priority') is-invalid @enderror" required><option value="">Select priority</option>@foreach (['Low', 'Moderate', 'High', 'Urgent'] as $priority)<option value="{{ $priority }}" {{ old('priority', in_array($complaint->triage_priority,['low','moderate','high','urgent'])?ucfirst($complaint->triage_priority):'') === $priority ? 'selected' : '' }}>{{ $priority }}</option>@endforeach</select>@error('priority')<span class="invalid-feedback">{{ $message }}</span>@enderror</div>
                         <div class="form-group form-group-wide"><label for="doctor_id">Assign Doctor</label><select name="doctor_id" id="doctor_id" class="form-control @error('doctor_id') is-invalid @enderror" required><option value="">Select an available doctor</option>@foreach ($availableDoctors as $doctor)<option value="{{ $doctor->id }}" {{ (int) old('doctor_id') === $doctor->id ? 'selected' : '' }}>Dr. {{ $doctor->fullName() }} — {{ optional($doctor->doctorProfile)->specialty ?: 'General Medicine' }} — Available — {{ $doctor->waiting_consultations_count }} waiting</option>@endforeach</select>@error('doctor_id')<span class="invalid-feedback">{{ $message }}</span>@enderror</div>
                         <div class="form-group form-group-wide"><label for="nurse_notes">Nurse notes</label><textarea name="nurse_notes" id="nurse_notes" rows="4" class="form-control">{{ old('nurse_notes') }}</textarea></div>
-                        <button class="btn btn-primary"><i class="fa fa-share"></i> Forward to Doctor</button>
+                        <button class="btn btn-primary" data-submit-loading="Forwarding..."><i class="fa fa-share"></i> Forward to Doctor</button>
                     </form>
                 </article>
             </section>
         @endif
 
-        <div class="complaint-lower-grid">
             <div class="complaint-summary-column">
                 @if ($complaint->counterService)
                     <section class="dashboard-panel workflow-summary-panel">
@@ -361,7 +357,6 @@
                     </section>
                 @endif
             </div>
-            @include('student.staff.partials.status-timeline', ['timelineSteps' => $timelineSteps, 'complaint' => $complaint])
         </div>
     @endif
 </div>

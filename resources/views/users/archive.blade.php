@@ -61,10 +61,10 @@
               <td>{{ $user->email }}</td>
               <td>{{ optional($user->deleted_at)->format('M j, Y g:i A') }}</td>
               <td>{{ optional($user->archivedBy)->fullName() ?: 'Unknown' }}</td>
-              <td class="action-cell">
-                <a href="{{ route('users.restore', $user->id) }}" class="table-action-button btn btn-success btn-sm" title="Restore user" aria-label="Restore user" data-toggle="tooltip" data-confirm="Restore {{ $user->fullName() }}?" data-confirm-title="Restore user">
+              <td class="action-cell"><form id="restore-user-{{ $user->id }}" action="{{ route('users.restore', $user->id) }}" method="post">@csrf</form>
+                <button type="submit" form="restore-user-{{ $user->id }}" class="table-action-button btn btn-success btn-sm" title="Restore user" aria-label="Restore user" data-toggle="tooltip" data-confirm="Restore {{ $user->fullName() }}?" data-confirm-title="Restore user" data-confirm-form="restore-user-{{ $user->id }}">
                   <i class="fa fa-refresh"></i>
-                </a>
+                </button>
               </td>
             </tr>
           @endif

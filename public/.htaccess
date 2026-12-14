@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Clinical attachments are served through authenticated application routes.
+    RewriteRule ^storage/(files|consultations|student-intake|patient-intake)(/|$) - [F,NC,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

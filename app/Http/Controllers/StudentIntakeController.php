@@ -78,15 +78,16 @@ class StudentIntakeController extends Controller
         ]);
         $patient = $account && $account->patient_id
             ? $patientQuery->whereKey($account->patient_id)->first()
-            : $patientQuery->where('id_number', $student->student_id_number)->first();
+            : (!$account ? $patientQuery->where('id_number', $student->student_id_number)->first() : null);
 
         $complaintIds = $student->complaints()->pluck('id');
-        $patientIds = collect([$account ? $account->patient_id : null, optional($patient)->id])
-            ->merge($student->complaints()->whereNotNull('patient_id')->pluck('patient_id'))->filter()->unique();
+        $patientIds = collect([optional($patient)->id])->filter();
         $records = \App\MedicalRecord::with(['counterService.handler','consultation.doctor','prescription.doctor','attendingStaff'])
             ->where(function ($query) use ($patientIds,$complaintIds) {
-                if ($patientIds->isNotEmpty()) $query->whereIn('patient_id',$patientIds);
-                if ($complaintIds->isNotEmpty()) $query->orWhereIn('student_complaint_id',$complaintIds);
+                $query->whereIn('patient_id', $patientIds)
+                    ->orWhere(function ($legacy) use ($complaintIds) {
+                        $legacy->whereNull('patient_id')->whereIn('student_complaint_id', $complaintIds);
+                    });
             })->get()->unique('id')->sortByDesc(function ($record) {
                 return $record->date_of_consultation
                     ? $record->date_of_consultation->format('Y-m-d') . ' ' . ($record->time_of_consultation ?: '')
@@ -179,13 +180,13 @@ class StudentIntakeController extends Controller
     {
         $account = optional($request->user())->patientAccount;
         $role = optional(optional($request->user())->role)->name;
-        $owns = $account && ($complaint->patient_account_id === $account->id || $account->dependents()->whereKey($complaint->dependent_id)->exists());
+        $owns = $account && ((int) $complaint->patient_account_id === (int) $account->id
+            || $account->dependents()->whereKey($complaint->dependent_id)->where('verification_status', 'verified')->exists());
+        if (!$complaint->patient_account_id && !$complaint->dependent_id) {
+            $owns = (int) $complaint->student_id === (int) optional($request->user()->student)->id;
+        }
         abort_unless($owns || in_array($role, ['Administrator','Nurse','Doctor','Staff'], true), 403);
         abort_unless($complaint->attachment, 404);
-        if (strpos($complaint->attachment, '/storage/') === 0) {
-            return redirect($complaint->attachment);
-        }
-        abort_unless(Storage::disk('local')->exists($complaint->attachment), 404);
-        return Storage::disk('local')->download($complaint->attachment);
+        return app(\App\Services\ClinicalAttachments::class)->download($complaint->attachment, 'patient-intake');
     }
 }

@@ -31,6 +31,9 @@ class MedicalCertificateWorkflowTest extends TestCase
             ->assertOk()->assertSee($certificate->certificate_number)->assertSee($doctor->first_name)->assertDontSee('emr-navbar');
         $this->actingAs($patientUser)->get(route('medical-certificates.show', $certificate))
             ->assertOk()->assertSee($certificate->patient_name_snapshot);
+        $this->get(route('student.prescriptions.index'))->assertOk()->assertDontSee($certificate->certificate_number);
+        $this->get(route('student.prescriptions.index', ['type' => 'certificates']))->assertOk()
+            ->assertSee('View Medical Certificate')->assertSee($certificate->certificate_number);
 
         $pdf = $this->actingAs($doctor)->get(route('medical-certificates.pdf', $certificate));
         $pdf->assertOk();
@@ -38,6 +41,29 @@ class MedicalCertificateWorkflowTest extends TestCase
         $this->assertStringContainsString('Medical-Certificate-'.$certificate->certificate_number.'.pdf', $pdf->headers->get('content-disposition'));
         $this->assertStringStartsWith('%PDF-', $pdf->getContent());
         $this->assertSame(1, MedicalCertificate::whereKey($certificate->id)->count());
+    }
+
+    public function test_legacy_certificate_remains_in_its_original_document_format()
+    {
+        $doctor = $this->user('Doctor', 'legacy-certificate-doctor');
+        [$owner, $patient] = $this->patientUser('legacy-certificate-owner');
+        $certificate = $this->certificate($doctor, $patient, 'issued');
+        $legacy = \App\Prescription::create([
+            'consultation_id' => $certificate->consultation_id,
+            'patient_id' => $patient->id,
+            'doctor_id' => $doctor->id,
+            'prescription_number' => 'RX-LEGACY-'.uniqid(),
+            'prescription_type' => 'Medical Certificate',
+            'template_snapshot' => ['doctor_name' => $doctor->fullName()],
+        ]);
+
+        $this->actingAs($owner)->get(route('student.prescriptions.index'))
+            ->assertOk()->assertDontSee($legacy->prescription_number);
+        $this->get(route('student.prescriptions.index', ['type' => 'legacy']))
+            ->assertOk()->assertSee($legacy->prescription_number)->assertSee('View Medical Certificate');
+        $this->get(route('prescriptions.show', $legacy))
+            ->assertOk()->assertSee($legacy->prescription_number);
+        $this->assertSame('Medical Certificate', $legacy->fresh()->prescription_type);
     }
 
     public function test_unrelated_patient_cannot_access_certificate()
@@ -48,6 +74,8 @@ class MedicalCertificateWorkflowTest extends TestCase
         $certificate = $this->certificate($doctor, $patient, 'issued');
 
         $this->actingAs($unrelated)->get(route('medical-certificates.show', $certificate))->assertForbidden();
+        $this->get(route('student.prescriptions.index', ['type' => 'certificates']))
+            ->assertOk()->assertDontSee($certificate->certificate_number);
         $this->actingAs($unrelated)->get(route('medical-certificates.print', $certificate))->assertForbidden();
         $this->actingAs($unrelated)->get(route('medical-certificates.pdf', $certificate))->assertForbidden();
     }

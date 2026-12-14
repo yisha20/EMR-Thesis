@@ -80,6 +80,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/patient/queue/{queue}/acknowledge', 'ClinicQueueController@acknowledge')->name('patient.queue.acknowledge');
         });
     });
+    Route::get('/medical-records/{medicalRecord}/attachment', 'MedicalRecordController@attachment')->name('medical-records.attachment');
     Route::get('/health-assessments/{assessment}/pdf', 'HealthAssessmentController@pdf')->name('health-assessments.pdf');
     Route::get('/student/complaints/{complaint}/attachment', 'StudentIntakeController@attachment')->name('student.complaints.attachment');
 
@@ -94,6 +95,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/emergency-intakes/{emergencyIntake}/acknowledge', 'EmergencyIntakeController@acknowledge')->middleware('role:Doctor')->name('emergency-intakes.acknowledge');
     Route::post('/emergency-intakes/{emergencyIntake}/complete', 'EmergencyIntakeController@complete')->middleware('role:Administrator,Doctor,Nurse,Staff')->name('emergency-intakes.complete');
     Route::get('/patients/{patient}/merge', 'PatientMergeController@create')->middleware('role:Administrator,Nurse')->name('patient-merges.create');
+    Route::post('/patients/{patient}/merge/search', 'PatientMergeController@search')->middleware(['role:Administrator,Nurse', 'throttle:30,1'])->name('patient-merges.search');
+    Route::post('/patients/{patient}/merge/verify-student/{account}', 'PatientMergeController@verifyStudentAccount')
+        ->middleware(['role:Administrator', 'throttle:15,1'])->name('patient-merges.verify-student');
     Route::post('/patients/{patient}/merge', 'PatientMergeController@store')->middleware('role:Administrator,Nurse')->name('patient-merges.store');
     Route::get('/consultations/{consultation}/medical-certificate', 'MedicalCertificateController@create')->middleware('role:Doctor')->name('consultations.medical-certificates.create');
     Route::post('/consultations/{consultation}/medical-certificate', 'MedicalCertificateController@store')->middleware('role:Doctor')->name('consultations.medical-certificates.store');
@@ -117,7 +121,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dependent-sponsor-review', 'PatientDependentController@review')->middleware('role:Administrator,Nurse')->name('patient-dependents.review');
     Route::patch('/dependent-sponsor-review/{dependent}', 'PatientDependentController@resolve')->middleware('role:Administrator,Nurse')->name('patient-dependents.resolve');
     Route::get('dashboard', 'DashboardController@index')->name('dashboard');
-    Route::get('/activity-logs', 'ActivityLogController@index')->name('activity.logs');
+    Route::get('/activity-logs', 'ActivityLogController@index')->middleware('role:Administrator')->name('activity.logs');
     Route::get('/doctors/{doctor}/prescription-profile', 'DoctorProfileController@edit')->middleware('role:Administrator,Doctor')->name('doctor-profile.edit');
     Route::patch('/doctors/{doctor}/prescription-profile', 'DoctorProfileController@update')->middleware('role:Administrator,Doctor')->name('doctor-profile.update');
     Route::patch('/doctors/{doctor}/availability', 'DoctorProfileController@availability')->middleware('role:Administrator,Doctor')->name('doctor-profile.availability');
@@ -146,7 +150,6 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:Administrator,Doctor')
         ->name('student-complaints.clinical-notes');
 
-	Route::view('labreports', 'patients.labreport');
 
     Route::get('profile/{user}', 'ProfileController@show')->name('profile.show');
 
@@ -159,7 +162,7 @@ Route::middleware('auth')->group(function () {
         Route::post('users/{user}/assisted-password-reset', 'UserController@assistedPasswordReset')->name('users.assisted-password-reset');
         Route::get('users/archive/index', 'UserController@archive')->name('users.archive');
         Route::delete('users/force-delete/{id}', 'UserController@deleteUser')->name('users.delete');
-        Route::get('users/restore/{id}', 'UserController@restoreUser')->name('users.restore');
+        Route::post('users/restore/{id}', 'UserController@restoreUser')->name('users.restore');
         Route::post('users/search', 'UserController@search')->name('users.search');
         Route::post('users/archive/search', 'UserController@archive_search')->name('users.archive_search');
     });
@@ -168,7 +171,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('patients/{patient}', 'PatientController@destroy')->middleware('role:Administrator')->name('patients.destroy');
     Route::get('patients/archive/index', 'PatientController@archive')->middleware('role:Administrator,Nurse')->name('patients.archive');
     Route::delete('patients/force-delete/{id}', 'PatientController@deletePatient')->middleware('role:Administrator')->name('patients.delete');
-    Route::get('patients/restore/{id}', 'PatientController@restorePatient')->middleware('role:Administrator')->name('patients.restore');
+    Route::post('patients/restore/{id}', 'PatientController@restorePatient')->middleware('role:Administrator')->name('patients.restore');
     Route::post('patients/search', 'PatientController@search')->name('patients.search');
     Route::post('patients/archive/search', 'PatientController@archive_search')->middleware('role:Administrator,Nurse')->name('patients.archive_search');
     
@@ -181,7 +184,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('services/{service}', 'ServiceController@destroy')->name('services.destroy');
         Route::get('services/archive/index', 'ServiceController@archive')->name('services.archive');
         Route::delete('services/force-delete/{id}', 'ServiceController@forceDestroy')->name('services.delete');
-        Route::get('services/restore/{id}', 'ServiceController@restore')->name('services.restore');
+        Route::post('services/restore/{id}', 'ServiceController@restore')->name('services.restore');
     });
     Route::post('services/search', 'ServiceController@search')->name('services.search');
     Route::post('services/archive/search', 'ServiceController@archive_search')->middleware('role:Administrator,Nurse')->name('services.archive_search');

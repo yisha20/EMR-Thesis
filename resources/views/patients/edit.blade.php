@@ -4,28 +4,18 @@
     
 
     <div class="card border-info patient-form-card">
-        <div class="card-header border">
-            <ul class="nav nav-tabs card-header-tabs">
-                <li class="nav-item">
-                    <a class="nav-link active" href="/patients">Patients</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/patients/create">Add New Patient</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Archive</a>
-                </li>
-            </ul>
-        </div>
-        <div class="card-header border-info">
-            <ul class="nav nav-tabs card-header-tabs">
-              
-                <li class="nav-item">
-                  <a class="nav-link active" href="{{ route('patients.index') }}">Edit Patient... 
-                  <button type="button" class="close">&times; </button> </a>
-                </li>
-            </ul>
-          </div>
+        <header class="card-header patient-edit-heading">
+            <div>
+                <h1>Edit Patient Profile and History</h1>
+                <p>{{ $patient->first_name }} {{ $patient->last_name }}</p>
+            </div>
+            <div class="document-filters">
+                @if ($assessment)
+                    <a class="btn btn-light" href="{{ route('patient.assessment.staff', $assessment) }}">Review Patient-Submitted Assessment</a>
+                @endif
+                <a class="btn btn-light" href="{{ route('patients.show', $patient) }}">Back to Profile</a>
+            </div>
+        </header>
 
         <div class="card-body">
             <div class="patient-workspace-container">
@@ -68,15 +58,15 @@
                                         <input type="text" autocomplete="off" name="id_number" class="form-control" id="idnum" placeholder="ID Number *" value="{{ $patient->id_number }}" />
                                     </div>
                                     <div class="form-group">
-                                        <label for="fname">First Name:</label>
+                                        <label for="first_name">First Name:</label>
                                         <input id="first_name" autocomplete="off" name="first_name" type="text" class="form-control" placeholder="First Name *" value="{{ $patient->first_name }}" />
                                     </div>
                                     <div class="form-group">
-                                        <label for="mname">Middle Name:</label>
+                                        <label for="middle_name">Middle Name:</label>
                                         <input id="middle_name" autocomplete="off" name="middle_name" type="text" class="form-control"  placeholder="Middle Name *" value="{{ $patient->middle_name }}" />
                                     </div>
                                     <div class="form-group">
-                                        <label for="lname">Last Name:</label>
+                                        <label for="last_name">Last Name:</label>
                                         <input id="last_name" autocomplete="off" name="last_name" type="text" class="form-control" placeholder="Last Name *" value="{{ $patient->last_name }}" />
                                     </div>
                                     <div class="form-group">
@@ -228,19 +218,19 @@
                                                     <div class="col text-left">
                                                         <div class="form-group">
                                                             <div class="form-check">
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Allergies') ? 'checked' : '' }} value="Allergies"> Allergies<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Amoebiasis') ? 'checked' : '' }} value="Amoebiasis"> Amoebiasis<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Anemia') ? 'checked' : '' }} value="Anemia"> Anemia<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Arthritis') ? 'checked' : '' }} value="Arthritis"> Arthritis<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Back and Joints Pains') ? 'checked' : '' }} value="Back and Joints Pains"> Back and Joints Pains<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Bone Fracture') ? 'checked' : '' }} value="Bone Fracture"> Bone Fracture<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Breast mass/lump') ? 'checked' : '' }}  value="Breast mass/lump"> Breast mass/lump<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Chest Pains') ? 'checked' : '' }} value="Chest Pains"> Chest Pains<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Chicken Pox') ? 'checked' : '' }} value="Chicken Pox"> Chicken Pox<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Diabetes Mellitus') ? 'checked' : '' }} value="Diabetes Mellitus"> Diabetes Mellitus<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Epilepsy') ? 'checked' : '' }}  value="Epilepsy"> Epilepsy<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Eye or Ear Problem') ? 'checked' : '' }} value="Eye or Ear Problem"> Eye or Ear Problem<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Gallbladder Stone') ? 'checked' : '' }} value="Gallbladder Stone"> Gallbladder Stone<br>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Allergies') ? 'checked' : '' }} value="Allergies"> <span>Allergies</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Amoebiasis') ? 'checked' : '' }} value="Amoebiasis"> <span>Amoebiasis</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Anemia') ? 'checked' : '' }} value="Anemia"> <span>Anemia</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Arthritis') ? 'checked' : '' }} value="Arthritis"> <span>Arthritis</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Back and Joints Pains') ? 'checked' : '' }} value="Back and Joints Pains"> <span>Back and Joints Pains</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Bone Fracture') ? 'checked' : '' }} value="Bone Fracture"> <span>Bone Fracture</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Breast mass/lump') ? 'checked' : '' }}  value="Breast mass/lump"> <span>Breast mass/lump</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Chest Pains') ? 'checked' : '' }} value="Chest Pains"> <span>Chest Pains</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Chicken Pox') ? 'checked' : '' }} value="Chicken Pox"> <span>Chicken Pox</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Diabetes Mellitus') ? 'checked' : '' }} value="Diabetes Mellitus"> <span>Diabetes Mellitus</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Epilepsy') ? 'checked' : '' }}  value="Epilepsy"> <span>Epilepsy</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Eye or Ear Problem') ? 'checked' : '' }} value="Eye or Ear Problem"> <span>Eye or Ear Problem</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Gallbladder Stone') ? 'checked' : '' }} value="Gallbladder Stone"> <span>Gallbladder Stone</span></label>
                                                             </div>   
                                                         </div>
                                                     </div>
@@ -248,19 +238,19 @@
                                                     <div class="col text-left">
                                                         <div class="form-group">
                                                             <div class="form-check">
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Goiter') ? 'checked' : '' }} value="Goiter"> Goiter<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Gout') ? 'checked' : '' }} value="Gout"> Gout<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Hemorrhoids') ? 'checked' : '' }} value="Hemorrhoids"> Hemorrhoids<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Hepatitis: A/B/C') ? 'checked' : '' }} value="Hepatitis: A/B/C"> Hepatitis: A/B/C<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Hyperacidity/Ulcer') ? 'checked' : '' }} value="Hyperacidity/Ulcer"> Hyperacidity/Ulcer<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Hypertension') ? 'checked' : '' }} value="Hypertension"> Hypertension<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Kidney/Bladder Stones') ? 'checked' : '' }} value="Kidney/Bladder Stones"> Kidney/Bladder Stones<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Loss of Conciousness') ? 'checked' : '' }} value="Loss of Conciousness"> Loss of Conciousness<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Measles') ? 'checked' : '' }} value="Measles"> Measles<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Mumps') ? 'checked' : '' }} value="Mumps"> Mumps<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Pneumonia') ? 'checked' : '' }} value="Pneumonia"> Pneumonia<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Prostate Problems') ? 'checked' : '' }} value="Prostate Problems"> Prostate Problems<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Seizure') ? 'checked' : '' }} value="Seizure"> Seizure<br>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Goiter') ? 'checked' : '' }} value="Goiter"> <span>Goiter</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Gout') ? 'checked' : '' }} value="Gout"> <span>Gout</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Hemorrhoids') ? 'checked' : '' }} value="Hemorrhoids"> <span>Hemorrhoids</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Hepatitis: A/B/C') ? 'checked' : '' }} value="Hepatitis: A/B/C"> <span>Hepatitis: A/B/C</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Hyperacidity/Ulcer') ? 'checked' : '' }} value="Hyperacidity/Ulcer"> <span>Hyperacidity/Ulcer</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Hypertension') ? 'checked' : '' }} value="Hypertension"> <span>Hypertension</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Kidney/Bladder Stones') ? 'checked' : '' }} value="Kidney/Bladder Stones"> <span>Kidney/Bladder Stones</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Loss of Conciousness') ? 'checked' : '' }} value="Loss of Conciousness"> <span>Loss of Conciousness</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Measles') ? 'checked' : '' }} value="Measles"> <span>Measles</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Mumps') ? 'checked' : '' }} value="Mumps"> <span>Mumps</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Pneumonia') ? 'checked' : '' }} value="Pneumonia"> <span>Pneumonia</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Prostate Problems') ? 'checked' : '' }} value="Prostate Problems"> <span>Prostate Problems</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Seizure') ? 'checked' : '' }} value="Seizure"> <span>Seizure</span></label>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -268,16 +258,16 @@
                                                     <div class="col text-left">
                                                         <div class="form-group">
                                                             <div class="form-check">
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Sinusitis/Allergic rhinitis') ? 'checked' : '' }} value="Sinusitis/Allergic rhinitis"> Sinusitis/Allergic rhinitis<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Skin Disorders') ? 'checked' : '' }} value="Skin Disorders"> Skin Disorders<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('STI/HIV') ? 'checked' : '' }} value="STI/HIV"> STI/HIV<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Stroke') ? 'checked' : '' }} value="Stroke"> Stroke<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Surgery/Injury') ? 'checked' : '' }} value="Surgery/Injury"> Surgery/Injury<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Thyroid Problems') ? 'checked' : '' }} value="Thyroid Problems"> Thyroid Problems<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Tonsillitis') ? 'checked' : '' }} value="Tonsillitis"> Tonsillitis<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Tuberculosis') ? 'checked' : '' }} value="Tuberculosis"> Tuberculosis<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('UTI') ? 'checked' : '' }} value="UTI"> UTI<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('others') ? 'checked' : '' }} value="others"> Others: 
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Sinusitis/Allergic rhinitis') ? 'checked' : '' }} value="Sinusitis/Allergic rhinitis"> <span>Sinusitis/Allergic rhinitis</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Skin Disorders') ? 'checked' : '' }} value="Skin Disorders"> <span>Skin Disorders</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('STI/HIV') ? 'checked' : '' }} value="STI/HIV"> <span>STI/HIV</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Stroke') ? 'checked' : '' }} value="Stroke"> <span>Stroke</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Surgery/Injury') ? 'checked' : '' }} value="Surgery/Injury"> <span>Surgery/Injury</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Thyroid Problems') ? 'checked' : '' }} value="Thyroid Problems"> <span>Thyroid Problems</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Tonsillitis') ? 'checked' : '' }} value="Tonsillitis"> <span>Tonsillitis</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('Tuberculosis') ? 'checked' : '' }} value="Tuberculosis"> <span>Tuberculosis</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('UTI') ? 'checked' : '' }} value="UTI"> <span>UTI</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="pastmedical_history[]" {{ $patient->hasPastMedicalHistory('others') ? 'checked' : '' }} value="others"> <span>Others: </span></label>
                                                                 <input style= "margin-left: 2%" autocomplete="off" type="text" id="others" name="past_medical_history_others" value="{{ $patient->healthExaminationRecord->past_medical_history_others }}">
                                                                 <br><br>       
                                                             </div>
@@ -285,14 +275,15 @@
                                                     </div>
                                                 </div>
 
+                                                @if (strtolower((string) $patient->gender) === 'female' || $patient->getLastMenstrualPeriod() || $patient->getMenstrualPattern())
                                                 <div class="row">
                                                         <div class="col text-center">
-                                                            <b><br><br>For Women:<br> Last Menstrual Period(LMP) </b><br>
+                                                            <label for="last-menstrual-period">Last Menstrual Period</label>
                                                             <input class="ml-auto mr-auto mt-2 form-control mb-5 col-sm-5" value="{{ $patient->getLastMenstrualPeriod() }}" 
-                                                            type="date" name="last_menstrual_period">
+                                                            type="date" id="last-menstrual-period" name="last_menstrual_period">
                                                         </div>
                                                         <div class="col text-center">
-                                                            <h6><br><br><br><b>Menstrual Pattern:</b><h6>
+                                                            <p class="font-weight-bold">Menstrual Pattern</p>
                                                             <div class="custom-control custom-radio custom-control-inline">
                                                                 <input type="radio" class="custom-control-input" id="mp1" name="menstrual_pattern" {{ $patient->getMenstrualPattern() == 'regular' ? 'checked' : '' }} value="regular">
                                                                 <label class="custom-control-label mt-2" for="mp1">Regular</label>
@@ -304,6 +295,7 @@
                                                             </div> 
                                                         </div>
                                                 </div>         
+                                                @endif
                                             </div> {{--end /div tab1--}}
 
 
@@ -315,10 +307,10 @@
                                                             <div class="form-check">
                                                                 <p>Do you have a close relative (parent/grandparents/siblings) who have been diagnosed of:</p>
 
-                                                                <input style= "margin-left: 2%" type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('High Blood Pressure') ? 'checked' : '' }} value="High Blood Pressure"> High Blood Pressure<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('Tuberculosis') ? 'checked' : '' }} value="Tuberculosis"> Tuberculosis<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('Heart Disease') ? 'checked' : '' }} value="Heart Disease"> Heart Disease<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('Asthma') ? 'checked' : '' }} value="Asthma"> Asthma<br>
+                                                                <label class="history-option"><input type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('High Blood Pressure') ? 'checked' : '' }} value="High Blood Pressure"> <span>High Blood Pressure</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('Tuberculosis') ? 'checked' : '' }} value="Tuberculosis"> <span>Tuberculosis</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('Heart Disease') ? 'checked' : '' }} value="Heart Disease"> <span>Heart Disease</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('Asthma') ? 'checked' : '' }} value="Asthma"> <span>Asthma</span></label>
                                                                 <br>
                                                             </div> 
                                                         </div>       
@@ -327,10 +319,10 @@
                                                         <div class="form-group">
                                                             <div class="form-check">
                                                                 <br><br><br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('Diabetes') ? 'checked' : '' }} value="Diabetes"> Diabetes<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('Allergies') ? 'checked' : '' }} value="Allergies"> Allergies<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('Cancer') ? 'checked' : '' }} value="Cancer"> Cancer<br>
-                                                                <input style= "margin-left: 2%" type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('Others') ? 'checked' : '' }} value="Others"> Other:
+                                                                <label class="history-option"><input type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('Diabetes') ? 'checked' : '' }} value="Diabetes"> <span>Diabetes</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('Allergies') ? 'checked' : '' }} value="Allergies"> <span>Allergies</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('Cancer') ? 'checked' : '' }} value="Cancer"> <span>Cancer</span></label>
+                                                                <label class="history-option"><input type="checkbox" name="family_history[]" {{ $patient->hasFamilyHistory('Others') ? 'checked' : '' }} value="Others"> <span>Other:</span></label>
                                                                 <input style= "margin-left: 2%" type="text" name="family_history_others" value="{{ $patient->healthExaminationRecord->family_history_others }}">
                                                                 <br>
                                                             </div>

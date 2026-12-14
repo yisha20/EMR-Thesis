@@ -109,6 +109,7 @@ class HealthAssessmentController extends Controller
         }
 
         DB::transaction(function () use ($request, $account, $data, $submit, $photoUrl) {
+            $account = $account->newQuery()->whereKey($account->id)->lockForUpdate()->firstOrFail();
             $assessment = $account->latestAssessment()->first();
             if (! $assessment || in_array($assessment->status, ['patient_submitted','under_review','clinically_completed'], true)) {
                 $assessment = new HealthAssessment(['version'=>($assessment ? $assessment->version + 1 : 1)]);
@@ -152,6 +153,12 @@ class HealthAssessmentController extends Controller
                 $assessment->medications()->create(['medication'=>$medication,'display_order'=>$order]);
             }
             if ($submit && ! $account->patient_id) {
+                if (Patient::withTrashed()->where('id_number', $account->identifier)->exists()) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'identity' => 'A clinic profile already uses this ID. Contact clinic staff to reconcile the existing profile with this account.',
+                    ]);
+                }
+
                 $patient = Patient::create([
                     'id_number'=>$account->identifier,'first_name'=>$personal['first_name'],'middle_name'=>$personal['middle_name'] ?? null,
                     'last_name'=>$personal['last_name'],'gender'=>$personal['sex'],'phone_number'=>$personal['mobile_number'],
